@@ -1,5 +1,5 @@
 //
-// C++ Interface: PresetFactory
+// C++ Interface: MilkdropPresetFactory
 //
 // Description: 
 //
