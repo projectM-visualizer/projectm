@@ -36,6 +36,7 @@ add_executable(projectM-unittest
         EquationCompileErrorTest.cpp
         MilkdropShaderSamplerTest.cpp
         MilkdropShaderCommentParsingTest.cpp
+        MilkdropShaderPreprocessTest.cpp
         PCMTest.cpp
         PresetFileParserTest.cpp
         HLSLPreprocessorTest.cpp
