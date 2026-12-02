@@ -688,14 +688,39 @@ void MilkdropShader::TranspileHLSLShader(const PresetState& presetState, std::st
 
     // Now we have GLSL source for the preset shader program (hopefully it's valid!)
     // Compile the preset shader fragment shader with the standard vertex shader and cross our fingers.
-    if (m_type == ShaderType::WarpShader)
+    const auto& vertexShader = m_type == ShaderType::WarpShader
+                                   ? MilkdropStaticShaders::Get()->GetPresetWarpVertexShader()
+                                   : MilkdropStaticShaders::Get()->GetPresetCompVertexShader();
+    std::string glsl = generator.GetResult();
+    try
     {
-        m_shader.CompileProgram(MilkdropStaticShaders::Get()->GetPresetWarpVertexShader(), generator.GetResult());
+        m_shader.CompileProgram(vertexShader, glsl);
     }
-    else
+    catch (const Renderer::ShaderException&)
     {
-        m_shader.CompileProgram(MilkdropStaticShaders::Get()->GetPresetCompVertexShader(), generator.GetResult());
+        // Some PowerVR drivers refuse a shader with hundreds of NaN-safe multiplies when each one is a branch, and
+        // only say "Compile failed.". Written as one select, the result is the same for every input, but some
+        // drivers compile that more slowly, so it is only tried after the driver has refused the branch.
+        if (!UseSelectForAltMult(glsl))
+        {
+            throw;
+        }
+        m_shader.CompileProgram(vertexShader, glsl);
     }
+}
+
+auto MilkdropShader::UseSelectForAltMult(std::string& glsl) -> bool
+{
+    static const std::string branch = "if (x == 0.0 || y == 0.0) { return 0.0; } else { return (x * y); }";
+    static const std::string select = "return (x == 0.0 || y == 0.0) ? 0.0 : (x * y);";
+
+    bool replaced = false;
+    for (auto pos = glsl.find(branch); pos != std::string::npos; pos = glsl.find(branch, pos + select.size()))
+    {
+        glsl.replace(pos, branch.size(), select);
+        replaced = true;
+    }
+    return replaced;
 }
 
 void MilkdropShader::UpdateMaxBlurLevel(BlurTexture::BlurLevel requestedLevel)

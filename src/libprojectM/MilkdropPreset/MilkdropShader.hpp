@@ -88,6 +88,13 @@ private:
     void TranspileHLSLShader(const PresetState& presetState, std::string& program);
 
     /**
+     * @brief Rewrites the NaN-safe multiply helpers from an if/else into a single select.
+     * @param glsl The generated GLSL code.
+     * @return false if the code contains none of the helpers, so a retry would compile the same code again.
+     */
+    static auto UseSelectForAltMult(std::string& glsl) -> bool;
+
+    /**
      * @brief Updates the requested blur level if higher than before.
      * Also adds the required samplers.
      * @param requestedLevel The requested blur level.
