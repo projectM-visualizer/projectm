@@ -11,6 +11,7 @@ namespace Renderer {
 
 class ShaderCache;
 class TextureManager;
+class TouchRenderer;
 
 /**
  * @brief Holds all global data of the current rendering context, which can change from frame to frame.
@@ -40,6 +41,7 @@ public:
 
     TextureManager* textureManager{nullptr}; //!< Holds all loaded textures for shader access.
     ShaderCache* shaderCache{nullptr}; //!< The shader chace of this projectM instance.
+    TouchRenderer* touchRenderer{nullptr}; //!< Renders interactive multi-touch waveforms into the preset framebuffer.
 };
 
 } // namespace Renderer

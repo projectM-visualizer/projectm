@@ -40,6 +40,7 @@ class CopyTexture;
 class PresetTransition;
 class Renderer;
 class TextureManager;
+class TouchRenderer;
 class ShaderCache;
 class TransitionShaderManager;
 } // namespace Renderer
@@ -202,6 +203,21 @@ public:
 
     void TouchDestroyAll();
 
+    /**
+     * @brief Adds an active finger touch point to be rendered on the next frame.
+     * @param index A stable finger/touch identifier used to select the waveform color.
+     * @param x Normalized horizontal position in [0.0, 1.0] (left to right).
+     * @param y Normalized vertical position in [0.0, 1.0] (bottom to top).
+     * @param size Normalized touch contact size (used to scale single-finger waveforms).
+     * @param pressure Normalized touch pressure.
+     */
+    void AddTouchPoint(int index, float x, float y, float size, float pressure);
+
+    /**
+     * @brief Clears all queued finger touch points.
+     */
+    void ClearTouchPoints();
+
     /// Turn on or off a lock that prevents projectM from switching to another preset
     void SetPresetLocked(bool locked);
 
@@ -355,6 +371,7 @@ private:
     std::unique_ptr<Renderer::PresetTransition> m_transition;                     //!< Transition effect used for blending.
     std::unique_ptr<TimeKeeper> m_timeKeeper;                                     //!< Keeps the different timers used to render and switch presets.
     std::unique_ptr<UserSprites::SpriteManager> m_spriteManager;                  //!< Manages all types of user sprites.
+    std::unique_ptr<Renderer::TouchRenderer> m_touchRenderer;                     //!< Renders interactive multi-touch waveforms into active presets.
 };
 
 } // namespace libprojectM

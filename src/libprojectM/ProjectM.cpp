@@ -32,6 +32,7 @@
 #include <Renderer/PresetTransition.hpp>
 #include <Renderer/ShaderCache.hpp>
 #include <Renderer/TextureManager.hpp>
+#include <Renderer/TouchRenderer.hpp>
 #include <Renderer/TransitionShaderManager.hpp>
 
 #include <UserSprites/SpriteManager.hpp>
@@ -192,6 +193,11 @@ void ProjectM::RenderFrame(uint32_t targetFramebufferObject /*= 0*/)
     // ToDo: Call the to-be-implemented render method in Renderer
     m_activePreset->RenderFrame(audioData, renderContext);
 
+    if (m_touchRenderer)
+    {
+        m_touchRenderer->Clear();
+    }
+
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(targetFramebufferObject));
     glViewport(0, 0, renderContext.viewportSizeX, renderContext.viewportSizeY);
 
@@ -268,6 +274,8 @@ void ProjectM::Initialize()
     m_textureCopier = std::make_unique<Renderer::CopyTexture>();
 
     m_spriteManager = std::make_unique<UserSprites::SpriteManager>();
+
+    m_touchRenderer = std::make_unique<Renderer::TouchRenderer>();
 
     m_presetFactoryManager->initialize();
 
@@ -614,6 +622,22 @@ void ProjectM::TouchDestroyAll()
     // UNIMPLEMENTED
 }
 
+void ProjectM::AddTouchPoint(int index, float x, float y, float size, float pressure)
+{
+    if (m_touchRenderer)
+    {
+        m_touchRenderer->AddTouch(index, x, y, size, pressure);
+    }
+}
+
+void ProjectM::ClearTouchPoints()
+{
+    if (m_touchRenderer)
+    {
+        m_touchRenderer->Clear();
+    }
+}
+
 auto ProjectM::GetRenderContext() -> Renderer::RenderContext
 {
     Renderer::RenderContext ctx{};
@@ -638,6 +662,7 @@ auto ProjectM::GetRenderContext() -> Renderer::RenderContext
 
     ctx.textureManager = m_textureManager.get();
     ctx.shaderCache = m_shaderCache.get();
+    ctx.touchRenderer = m_touchRenderer.get();
 
     if (m_transition)
     {

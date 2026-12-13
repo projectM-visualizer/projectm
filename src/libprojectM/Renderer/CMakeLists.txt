@@ -60,6 +60,8 @@ add_library(Renderer OBJECT
         TextureSamplerDescriptor.cpp
         TextureSamplerDescriptor.hpp
         TextureUV.hpp
+        TouchRenderer.cpp
+        TouchRenderer.hpp
         TransitionShaderManager.cpp
         TransitionShaderManager.hpp
         VertexArray.hpp

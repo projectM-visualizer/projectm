@@ -78,6 +78,25 @@ PROJECTM_EXPORT void projectm_touch_destroy(projectm_handle instance, float x, f
  */
 PROJECTM_EXPORT void projectm_touch_destroy_all(projectm_handle instance);
 
+/**
+ * @brief Adds an active finger touch point to be rendered on the next frame.
+ *
+ * When a single touch point is present, an audio-reactive blob waveform is rendered
+ * at the finger position. When two or more touch points are present, audio-reactive
+ * waveforms are rendered connecting the fingers. Touch points are cleared after each
+ * rendered frame so callers should submit active finger positions per frame.
+ *
+ * @param instance The projectM instance handle.
+ * @param index A stable finger/touch identifier used to select the waveform color.
+ * @param x Normalized horizontal position in [0.0, 1.0] (left to right).
+ * @param y Normalized vertical position in [0.0, 1.0] (bottom to top).
+ * @param size Normalized touch contact size (used to scale single-finger waveforms).
+ * @param pressure Normalized touch pressure.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_touch_add(projectm_handle instance, int index,
+                                        float x, float y, float size, float pressure);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif
