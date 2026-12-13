@@ -425,6 +425,12 @@ void projectm_touch_destroy_all(projectm_handle instance)
     projectMInstance->TouchDestroyAll();
 }
 
+void projectm_touch_add(projectm_handle instance, int index, float x, float y, float size, float pressure)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    projectMInstance->AddTouchPoint(index, x, y, size, pressure);
+}
+
 bool projectm_get_preset_locked(projectm_handle instance)
 {
     auto projectMInstance = handle_to_instance(instance);

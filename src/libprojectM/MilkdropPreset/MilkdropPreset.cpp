@@ -26,6 +26,7 @@
 #include "PresetFileParser.hpp"
 
 #include <Logging.hpp>
+#include <Renderer/TouchRenderer.hpp>
 
 #include <cstring>
 
@@ -184,6 +185,12 @@ void MilkdropPreset::RenderFrame(const libprojectM::Audio::FrameAudioData& audio
         m_darkenCenter.Draw();
     }
     m_border.Draw(m_perFrameContext);
+
+    // Draw interactive finger touch waveforms into the preset FBO before compositing
+    if (renderContext.touchRenderer != nullptr)
+    {
+        renderContext.touchRenderer->Draw(audioData, renderContext);
+    }
 
     // y-flip the image for final compositing again
     m_flipTexture.Draw(*renderContext.shaderCache, m_framebuffer.GetColorAttachmentTexture(m_currentFrameBuffer, 0), nullptr, true, false);
