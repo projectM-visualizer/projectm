@@ -209,7 +209,7 @@ TEST(projectMPlaylistAPI, AddPath)
 {
     PlaylistCWrapperMock mockPlaylist;
 
-    EXPECT_CALL(mockPlaylist, AddPath("/some/path", libprojectM::Playlist::Playlist::InsertAtEnd, true, false))
+    EXPECT_CALL(mockPlaylist, AddPath(libprojectM::FilePath("/some/path"), libprojectM::Playlist::Playlist::InsertAtEnd, true, false))
         .Times(1)
         .WillOnce(Return(35));
 
@@ -221,7 +221,7 @@ TEST(projectMPlaylistAPI, InsertPath)
 {
     PlaylistCWrapperMock mockPlaylist;
 
-    EXPECT_CALL(mockPlaylist, AddPath("/some/path", 6782, false, true))
+    EXPECT_CALL(mockPlaylist, AddPath(libprojectM::FilePath("/some/path"), 6782, false, true))
         .Times(1)
         .WillOnce(Return(84));
 
@@ -233,7 +233,7 @@ TEST(projectMPlaylistAPI, AddPreset)
 {
     PlaylistCWrapperMock mockPlaylist;
 
-    EXPECT_CALL(mockPlaylist, AddItem("/some/file", libprojectM::Playlist::Playlist::InsertAtEnd, false))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/some/file"), libprojectM::Playlist::Playlist::InsertAtEnd, false))
         .Times(1)
         .WillOnce(Return(true));
 
@@ -245,7 +245,7 @@ TEST(projectMPlaylistAPI, InsertPreset)
 {
     PlaylistCWrapperMock mockPlaylist;
 
-    EXPECT_CALL(mockPlaylist, AddItem("/some/file", 34, true))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/some/file"), 34, true))
         .Times(1)
         .WillOnce(Return(true));
 
@@ -262,10 +262,10 @@ TEST(projectMPlaylistAPI, AddPresets)
     const char thirdFile[]{"/another/file"};
     const char* presetList[]{firstFile, secondFile, thirdFile};
 
-    EXPECT_CALL(mockPlaylist, AddItem("/some/file", libprojectM::Playlist::Playlist::InsertAtEnd, false))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/some/file"), libprojectM::Playlist::Playlist::InsertAtEnd, false))
         .Times(1)
         .WillOnce(Return(true));
-    EXPECT_CALL(mockPlaylist, AddItem("/another/file", libprojectM::Playlist::Playlist::InsertAtEnd, false))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/another/file"), libprojectM::Playlist::Playlist::InsertAtEnd, false))
         .Times(2)
         .WillOnce(Return(true))
         .WillOnce(Return(false));
@@ -283,13 +283,13 @@ TEST(projectMPlaylistAPI, InsertPresets)
     const char thirdFile[]{"/another/file"};
     const char* presetList[]{firstFile, secondFile, thirdFile};
 
-    EXPECT_CALL(mockPlaylist, AddItem("/some/file", 34, false))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/some/file"), 34, false))
         .Times(1)
         .WillOnce(Return(true));
-    EXPECT_CALL(mockPlaylist, AddItem("/some/file", 35, false))
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/some/file"), 35, false))
         .Times(1)
         .WillOnce(Return(false));
-    EXPECT_CALL(mockPlaylist, AddItem("/another/file", 35, false)) // Index not incremented!
+    EXPECT_CALL(mockPlaylist, AddItem(libprojectM::FilePath("/another/file"), 35, false)) // Index not incremented!
         .Times(1)
         .WillOnce(Return(true));
 

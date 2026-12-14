@@ -1,37 +1,48 @@
 #include "Filter.hpp"
 
 #include <cstring>
+#include <utility>
 
 namespace libprojectM {
 namespace Playlist {
 
-auto Filter::List() const -> const std::vector<std::string>&
-{
-    return m_filters;
-}
+namespace {
 
-void Filter::SetList(std::vector<std::string> filterList)
+/**
+ * @brief Returns a pointer to the first occurrence of the given ASCII character in a null-terminated string.
+ */
+template<typename CharType>
+auto FindFirst(const CharType* string, char character) -> const CharType*
 {
-    m_filters = std::move(filterList);
-}
-
-
-auto Filter::Passes(const std::string& filename) -> bool
-{
-    for (const auto& filterExpression : m_filters)
+    for (; *string != 0; string++)
     {
-        if (!filterExpression.empty() && ApplyExpression(filename, filterExpression))
+        if (*string == static_cast<CharType>(character))
         {
-            // Default action is "remove if filename matches".
-            return filterExpression.at(0) == '+';
+            return string;
         }
     }
-
-    return true;
+    return nullptr;
 }
 
+/**
+ * @brief Returns a pointer to the last occurrence of the given ASCII character in a null-terminated string.
+ */
+template<typename CharType>
+auto FindLast(const CharType* string, char character) -> const CharType*
+{
+    const CharType* lastOccurrence{nullptr};
+    for (; *string != 0; string++)
+    {
+        if (*string == static_cast<CharType>(character))
+        {
+            lastOccurrence = string;
+        }
+    }
+    return lastOccurrence;
+}
 
-auto Filter::ApplyExpression(const std::string& filename, const std::string& filterExpression) -> bool
+template<typename CharType>
+auto ApplyExpression(const std::basic_string<CharType>& filename, const std::basic_string<CharType>& filterExpression) -> bool
 {
     // Implementation idea thanks to Robert van Engelen
     // https://www.codeproject.com/Articles/5163931/Fast-String-Matching-with-Wildcards-Globs-and-Giti
@@ -44,12 +55,12 @@ auto Filter::ApplyExpression(const std::string& filename, const std::string& fil
     const auto* currentFilenameChar{filename.c_str()};
     const auto* currentFilterChar{filterExpression.c_str()};
 
-    const char* previousFilenameChar{nullptr};
-    const char* previousFilterChar{nullptr};
+    const CharType* previousFilenameChar{nullptr};
+    const CharType* previousFilterChar{nullptr};
 
     bool inPathglob{false}; //!< True if the glob has a '**' pattern
 
-    auto isPathSep = [](const char* character) {
+    auto isPathSep = [](const CharType* character) {
         return *character == '/' || *character == '\\';
     };
 
@@ -70,10 +81,10 @@ auto Filter::ApplyExpression(const std::string& filename, const std::string& fil
         }
         currentFilterChar++;
     }
-    else if (strchr(currentFilterChar, '/') == nullptr && strchr(currentFilterChar, '\\') == nullptr)
+    else if (FindFirst(currentFilterChar, '/') == nullptr && FindFirst(currentFilterChar, '\\') == nullptr)
     {
-        const auto *separatorUnix = strrchr(currentFilenameChar, '/');
-        const auto *separatorwindows = strrchr(currentFilenameChar, '\\');
+        const auto *separatorUnix = FindLast(currentFilenameChar, '/');
+        const auto *separatorwindows = FindLast(currentFilenameChar, '\\');
         if (separatorUnix != nullptr && separatorwindows != nullptr)
         {
             currentFilenameChar = std::min(separatorUnix, separatorwindows) + 1;
@@ -154,6 +165,70 @@ auto Filter::ApplyExpression(const std::string& filename, const std::string& fil
 
     return *currentFilterChar == '\0';
 }
+
+} // namespace
+
+auto Filter::List() const -> const std::vector<std::string>&
+{
+    return m_filters;
+}
+
+void Filter::SetList(std::vector<std::string> filterList)
+{
+    m_filters = std::move(filterList);
+
+    // Keep a wide-character copy, so wide filenames can be checked without converting them.
+    m_filtersW.clear();
+    for (const auto& filterExpression : m_filters)
+    {
+        m_filtersW.push_back(FilePath::NarrowToWide(filterExpression));
+    }
+}
+
+auto Filter::ListW() const -> const std::vector<std::wstring>&
+{
+    return m_filtersW;
+}
+
+void Filter::SetListW(std::vector<std::wstring> filterList)
+{
+    m_filtersW = std::move(filterList);
+
+    m_filters.clear();
+    for (const auto& filterExpression : m_filtersW)
+    {
+        m_filters.push_back(FilePath::WideToNarrow(filterExpression));
+    }
+}
+
+namespace {
+
+template<typename CharType>
+auto PassesFilters(const std::basic_string<CharType>& filename, const std::vector<std::basic_string<CharType>>& filters) -> bool
+{
+    for (const auto& filterExpression : filters)
+    {
+        if (!filterExpression.empty() && ApplyExpression(filename, filterExpression))
+        {
+            // Default action is "remove if filename matches".
+            return filterExpression.at(0) == '+';
+        }
+    }
+
+    return true;
+}
+
+} // namespace
+
+auto Filter::Passes(const FilePath& filename) const -> bool
+{
+    if (filename.IsWide())
+    {
+        return PassesFilters(filename.Wide(), m_filtersW);
+    }
+    return PassesFilters(filename.Narrow(), m_filters);
+}
+
 
 
 } // namespace Playlist

@@ -28,6 +28,8 @@
 
 #include "projectM-4/playlist_types.h"
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -53,6 +55,34 @@ PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_string(char* string);
  * @since 4.0.0
  */
 PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_string_array(char** array);
+
+/**
+ * @brief Frees a wide-character string returned by any of the playlist API functions.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_stringW(wchar_t* string);
+
+/**
+ * @brief Frees a string returned by any of the playlist API functions. Same as projectm_playlist_free_string().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_stringA(char* string);
+
+/**
+ * @brief Frees a wide-character string array returned by any of the playlist API functions.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_string_arrayW(wchar_t** array);
+
+/**
+ * @brief Frees a string array returned by any of the playlist API functions. Same as projectm_playlist_free_string_array().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_free_string_arrayA(char** array);
 
 #ifdef __cplusplus
 } // extern "C"

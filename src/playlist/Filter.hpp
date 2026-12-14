@@ -1,5 +1,7 @@
 #pragma once
 
+#include <libprojectM/FilePath.hpp>
+
 #include <string>
 #include <vector>
 
@@ -27,26 +29,33 @@ public:
     void SetList(std::vector<std::string> filterList);
 
     /**
+     * @brief Returns the filter list as wide-character strings.
+     * @return The current filter list.
+     */
+    auto ListW() const -> const std::vector<std::wstring>&;
+
+    /**
+     * @brief Sets the filter list from wide-character strings.
+     * @param filterList The new filter list.
+     */
+    void SetListW(std::vector<std::wstring> filterList);
+
+    /**
      * @brief Applies the current filter list to the filename.
      *
      * This will apply all rules in order, and return true if the filename should be included
      * in the playlist. If no rule matches or the filter list is empty, the filename will pass.
      *
+     * Narrow filenames are checked against the narrow filter list, wide filenames against the wide one.
+     *
      * @param filename The filename to check.
      * @return True if the filename passes the filter, false if it should b skipped.
      */
-    auto Passes(const std::string& filename) ->bool;
+    auto Passes(const FilePath& filename) const -> bool;
 
 private:
-    /**
-     * @brief Applies a single filter to the given filename.
-     * @param character The filename to check.
-     * @param filterExpression The filter expression. A leading + or - is ignored.
-     * @return True if the filter matches the filename, false otherwise.
-     */
-    static auto ApplyExpression(const std::string& character, const std::string& filterExpression) -> bool;
-
-    std::vector<std::string> m_filters; //!< List of filters to apply.
+    std::vector<std::string> m_filters;   //!< List of filters to apply.
+    std::vector<std::wstring> m_filtersW; //!< The same list of filters, as wide-character strings.
 };
 
 } // namespace Playlist
