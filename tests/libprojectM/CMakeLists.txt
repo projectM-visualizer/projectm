@@ -31,6 +31,7 @@ add_executable(projectM-unittest
         HLSLAlternateMultiplyTest.cpp
         HLSLModuloTest.cpp
         LoggingTest.cpp
+        ExternalBeatTest.cpp
         EquationCompileErrorTest.cpp
         MilkdropShaderCommentParsingTest.cpp
         PCMTest.cpp
