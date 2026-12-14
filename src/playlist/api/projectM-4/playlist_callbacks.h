@@ -29,6 +29,7 @@
 #include "projectM-4/playlist_types.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -159,6 +160,88 @@ PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_switch_failed_event_c
 PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_load_event_callback(projectm_playlist_handle instance,
                                                                                projectm_playlist_preset_load_event callback,
                                                                                void* user_data);
+
+/**
+ * @brief Wide-character callback function that is executed if a preset change failed too often.
+ *
+ * Same as projectm_playlist_preset_switch_failed_event, but with wide-character strings. Narrow-character
+ * filenames and the message are converted from the platform's narrow encoding.
+ *
+ * @since 4.2.0
+ */
+typedef void (*projectm_playlist_preset_switch_failed_eventW)(const wchar_t* preset_filename,
+                                                              const wchar_t* message, void* user_data);
+
+/**
+ * @brief Narrow-character callback function that is executed if a preset change failed too often.
+ *
+ * Same as projectm_playlist_preset_switch_failed_event.
+ *
+ * @since 4.2.0
+ */
+typedef projectm_playlist_preset_switch_failed_event projectm_playlist_preset_switch_failed_eventA;
+
+/**
+ * @brief Wide-character callback function that is executed when the playlist wants to load a preset.
+ *
+ * Same as projectm_playlist_preset_load_event, but with a wide-character filename. Narrow-character
+ * filenames are converted from the platform's narrow file name encoding.
+ *
+ * @since 4.2.0
+ */
+typedef bool (*projectm_playlist_preset_load_eventW)(unsigned int index, const wchar_t* filename,
+                                                     bool hard_cut, void* user_data);
+
+/**
+ * @brief Narrow-character callback function that is executed when the playlist wants to load a preset.
+ *
+ * Same as projectm_playlist_preset_load_event.
+ *
+ * @since 4.2.0
+ */
+typedef projectm_playlist_preset_load_event projectm_playlist_preset_load_eventA;
+
+/**
+ * @brief Sets a wide-character callback function that will be called when a preset change failed too often.
+ *
+ * It is independent of the narrow-character callback: if both are set, both are called. Applications
+ * should only use one of them. To remove the callback, use NULL.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_switch_failed_event_callbackW(projectm_playlist_handle instance,
+                                                                                         projectm_playlist_preset_switch_failed_eventW callback,
+                                                                                         void* user_data);
+
+/**
+ * @brief Sets a callback function that will be called when a preset change failed too often. Same as projectm_playlist_set_preset_switch_failed_event_callback().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_switch_failed_event_callbackA(projectm_playlist_handle instance,
+                                                                                         projectm_playlist_preset_switch_failed_eventA callback,
+                                                                                         void* user_data);
+
+/**
+ * @brief Sets a wide-character callback function that will be called when the playlist wants to load a preset.
+ *
+ * If both the narrow and the wide-character callback are set, the narrow-character one is called
+ * first, and the wide-character one only if the first returned false. To remove the callback, use NULL.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_load_event_callbackW(projectm_playlist_handle instance,
+                                                                                projectm_playlist_preset_load_eventW callback,
+                                                                                void* user_data);
+
+/**
+ * @brief Sets a callback function that will be called when the playlist wants to load a preset. Same as projectm_playlist_set_preset_load_event_callback().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_preset_load_event_callbackA(projectm_playlist_handle instance,
+                                                                                projectm_playlist_preset_load_eventA callback,
+                                                                                void* user_data);
 
 #ifdef __cplusplus
 } // extern "C"

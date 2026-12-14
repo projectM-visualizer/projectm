@@ -36,6 +36,8 @@ add_executable(projectM-playlist-unittest
         PlaylistTest.cpp
         ProjectMAPIMocks.cpp
         FilterTest.cpp
+        ProjectMAPIMocks.h
+        WideCharAPITest.cpp
         )
 
 if(BUILD_SHARED_LIBS)

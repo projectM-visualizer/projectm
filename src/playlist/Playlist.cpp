@@ -46,9 +46,9 @@ const std::vector<Item>& Playlist::Items() const
 }
 
 
-bool Playlist::AddItem(const std::string& filename, uint32_t index, bool allowDuplicates)
+bool Playlist::AddItem(const FilePath& filename, uint32_t index, bool allowDuplicates)
 {
-    if (filename.empty())
+    if (filename.Empty())
     {
         return false;
     }
@@ -89,61 +89,64 @@ bool Playlist::AddItem(const std::string& filename, uint32_t index, bool allowDu
 }
 
 
-auto Playlist::AddPath(const std::string& path, uint32_t index, bool recursive, bool allowDuplicates) -> uint32_t
+auto Playlist::AddPath(const FilePath& path, uint32_t index, bool recursive, bool allowDuplicates) -> uint32_t
 {
     uint32_t presetsAdded{0};
+
+    // Files found in a wide-character path are added with their wide-character names.
+    const bool wide = path.IsWide();
+    const auto basePath = path.ToPath();
+
+    // Note: AddItem() already increments the playback history indices for each inserted item.
+    auto addEntry = [&](const directory_entry& entry) {
+        if (!is_regular_file(entry) || entry.path().extension() != ".milk")
+        {
+            return;
+        }
+
+        FilePath filename;
+        try
+        {
+            filename = FilePath::FromPath(entry.path(), wide);
+        }
+        catch (std::exception&)
+        {
+            // The file name can't be represented as a narrow string, e.g. on Windows if it contains
+            // characters outside the active ANSI code page. Skip it instead of aborting the whole scan.
+            // Use a wide-character path to add these files.
+            return;
+        }
+
+        uint32_t currentIndex{InsertAtEnd};
+        if (index < InsertAtEnd)
+        {
+            currentIndex = index + presetsAdded;
+        }
+        if (AddItem(filename, currentIndex, allowDuplicates))
+        {
+            presetsAdded++;
+        }
+    };
 
     if (recursive)
     {
         try
         {
-            for (const auto& entry : recursive_directory_iterator(path))
+            for (const auto& entry : recursive_directory_iterator(basePath))
             {
-                if (is_regular_file(entry) && entry.path().extension() == ".milk")
-                {
-                    uint32_t currentIndex{InsertAtEnd};
-                    if (index < InsertAtEnd)
-                    {
-                        currentIndex = index + presetsAdded;
-                    }
-                    if (AddItem(entry.path().string(), currentIndex, allowDuplicates))
-                    {
-                        presetsAdded++;
-                    }
-                }
+                addEntry(entry);
             }
         }
         catch (std::exception&)
         {
             // Todo: Add failure feedback
-            return presetsAdded;
         }
     }
     else
     {
-        for (const auto& entry : directory_iterator(path))
+        for (const auto& entry : directory_iterator(basePath))
         {
-            if (is_regular_file(entry) && entry.path().extension() == ".milk")
-            {
-                uint32_t currentIndex{InsertAtEnd};
-                if (index < InsertAtEnd)
-                {
-                    currentIndex = index + presetsAdded;
-                }
-                if (AddItem(entry.path().string(), currentIndex, allowDuplicates))
-                {
-                    presetsAdded++;
-                }
-            }
-        }
-    }
-
-    // Increment indices of items in playback history equal or grater than the newly added index.
-    for (auto& historyItem : m_presetHistory)
-    {
-        if (historyItem >= index)
-        {
-            historyItem += presetsAdded;
+            addEntry(entry);
         }
     }
 
@@ -208,25 +211,77 @@ void Playlist::Sort(uint32_t startIndex, uint32_t count,
 
     m_presetHistory.clear();
 
-    std::sort(m_items.begin() + startIndex,
-              m_items.begin() + startIndex + count,
+    // Wide-character filenames are compared as such. If the range contains any narrow filenames,
+    // all are compared as narrow strings, so all items use the same order.
+    const auto first = m_items.begin() + startIndex;
+    const auto last = m_items.begin() + startIndex + count;
+    if (std::all_of(first, last, [](const Item& item) { return item.Path().IsWide(); }))
+    {
+        SortItems<std::wstring>(first, last, predicate, order);
+    }
+    else
+    {
+        SortItems<std::string>(first, last, predicate, order);
+    }
+}
+
+
+namespace {
+
+template<typename StringType>
+auto ItemFilename(const Item& item) -> StringType;
+
+template<>
+auto ItemFilename<std::string>(const Item& item) -> std::string
+{
+    return item.Filename();
+}
+
+template<>
+auto ItemFilename<std::wstring>(const Item& item) -> std::wstring
+{
+    return item.Path().Wide();
+}
+
+/**
+ * @brief Returns the string an item is sorted by.
+ */
+template<typename StringType>
+auto SortKey(const Item& item, Playlist::SortPredicate predicate) -> StringType
+{
+    StringType filename = ItemFilename<StringType>(item);
+
+    if (predicate == Playlist::SortPredicate::FilenameOnly)
+    {
+        // Same as path(filename).filename(), without converting the string. The path separators are ASCII characters.
+        for (size_t index = filename.length(); index > 0; index--)
+        {
+            const auto character = filename[index - 1];
+            if (character == '/'
+#ifdef _WIN32
+                || character == '\\'
+#endif
+            )
+            {
+                filename.erase(0, index);
+                break;
+            }
+        }
+    }
+
+    return filename;
+}
+
+} // namespace
+
+template<typename StringType>
+void Playlist::SortItems(std::vector<Item>::iterator first, std::vector<Item>::iterator last,
+                         SortPredicate predicate, SortOrder order)
+{
+    std::sort(first, last,
               [predicate, order](const Item& left, const Item& right) {
-                  std::string leftFilename;
-                  std::string rightFilename;
-
-                  switch (predicate)
-                  {
-                      case SortPredicate::FullPath:
-                          leftFilename = left.Filename();
-                          rightFilename = right.Filename();
-                          break;
-
-                      case SortPredicate::FilenameOnly: {
-                          leftFilename = path(left.Filename()).filename().string();
-                          rightFilename = path(right.Filename()).filename().string();
-                          break;
-                      }
-                  }
+                  StringType leftFilename = SortKey<StringType>(left, predicate);
+                  StringType rightFilename = SortKey<StringType>(right, predicate);
 
                   switch (order)
                   {
@@ -388,7 +443,7 @@ auto Playlist::ApplyFilter() -> uint32_t
 
     for (auto it = begin(m_items); it != end(m_items);)
     {
-        if (!m_filter.Passes(it->Filename()))
+        if (!m_filter.Passes(it->Path()))
         {
             it = m_items.erase(it);
             itemsRemoved++;

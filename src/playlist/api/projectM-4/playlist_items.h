@@ -30,6 +30,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -251,6 +252,164 @@ PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_remove_presets(projectm_play
  */
 PROJECTM_PLAYLIST_EXPORT void projectm_playlist_sort(projectm_playlist_handle instance, uint32_t start_index, uint32_t count,
                                                      projectm_playlist_sort_predicate predicate, projectm_playlist_sort_order order);
+
+/**
+ * @brief Returns playlist items as wide-character strings. Same as projectm_playlist_items().
+ *
+ * Narrow-character filenames are converted from the platform's narrow file name encoding.
+ * Free the returned array with projectm_playlist_free_string_arrayW().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT wchar_t** projectm_playlist_itemsW(projectm_playlist_handle instance, uint32_t start, uint32_t count);
+
+/**
+ * @brief Returns playlist items. Same as projectm_playlist_items().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT char** projectm_playlist_itemsA(projectm_playlist_handle instance, uint32_t start, uint32_t count);
+
+/**
+ * @brief Returns a single playlist item as a wide-character string. Same as projectm_playlist_item().
+ *
+ * Narrow-character filenames are converted from the platform's narrow file name encoding.
+ * Free the returned string with projectm_playlist_free_stringW().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT wchar_t* projectm_playlist_itemW(projectm_playlist_handle instance, uint32_t index);
+
+/**
+ * @brief Returns a single playlist item. Same as projectm_playlist_item().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT char* projectm_playlist_itemA(projectm_playlist_handle instance, uint32_t index);
+
+/**
+ * @brief Adds presets from a wide-character path. Same as projectm_playlist_add_path().
+ *
+ * The preset files found are added with wide-character filenames.
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_add_pathW(projectm_playlist_handle instance, const wchar_t* path,
+                                                               bool recurse_subdirs, bool allow_duplicates);
+
+/**
+ * @brief Adds presets from a path. Same as projectm_playlist_add_path().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_add_pathA(projectm_playlist_handle instance, const char* path,
+                                                               bool recurse_subdirs, bool allow_duplicates);
+
+/**
+ * @brief Inserts presets from a wide-character path. Same as projectm_playlist_insert_path().
+ *
+ * The preset files found are added with wide-character filenames.
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_insert_pathW(projectm_playlist_handle instance, const wchar_t* path,
+                                                                  uint32_t index, bool recurse_subdirs, bool allow_duplicates);
+
+/**
+ * @brief Inserts presets from a path. Same as projectm_playlist_insert_path().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_insert_pathA(projectm_playlist_handle instance, const char* path,
+                                                                  uint32_t index, bool recurse_subdirs, bool allow_duplicates);
+
+/**
+ * @brief Adds a preset with a wide-character filename. Same as projectm_playlist_add_preset().
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT bool projectm_playlist_add_presetW(projectm_playlist_handle instance, const wchar_t* filename,
+                                                             bool allow_duplicates);
+
+/**
+ * @brief Adds a preset. Same as projectm_playlist_add_preset().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT bool projectm_playlist_add_presetA(projectm_playlist_handle instance, const char* filename,
+                                                             bool allow_duplicates);
+
+/**
+ * @brief Inserts a preset with a wide-character filename. Same as projectm_playlist_insert_preset().
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT bool projectm_playlist_insert_presetW(projectm_playlist_handle instance, const wchar_t* filename,
+                                                                uint32_t index, bool allow_duplicates);
+
+/**
+ * @brief Inserts a preset. Same as projectm_playlist_insert_preset().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT bool projectm_playlist_insert_presetA(projectm_playlist_handle instance, const char* filename,
+                                                                uint32_t index, bool allow_duplicates);
+
+/**
+ * @brief Adds presets with wide-character filenames. Same as projectm_playlist_add_presets().
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_add_presetsW(projectm_playlist_handle instance, const wchar_t** filenames,
+                                                                  uint32_t count, bool allow_duplicates);
+
+/**
+ * @brief Adds presets. Same as projectm_playlist_add_presets().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_add_presetsA(projectm_playlist_handle instance, const char** filenames,
+                                                                  uint32_t count, bool allow_duplicates);
+
+/**
+ * @brief Inserts presets with wide-character filenames. Same as projectm_playlist_insert_presets().
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ * Wide-character filenames are opened with the wide-character file API on Windows, so files with
+ * any characters in their names can be used.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_insert_presetsW(projectm_playlist_handle instance, const wchar_t** filenames,
+                                                                     uint32_t count, unsigned int index, bool allow_duplicates);
+
+/**
+ * @brief Inserts presets. Same as projectm_playlist_insert_presets().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT uint32_t projectm_playlist_insert_presetsA(projectm_playlist_handle instance, const char** filenames,
+                                                                     uint32_t count, unsigned int index, bool allow_duplicates);
 
 #ifdef __cplusplus
 } // extern "C"

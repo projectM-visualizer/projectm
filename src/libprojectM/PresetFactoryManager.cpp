@@ -1,5 +1,6 @@
 #include "PresetFactoryManager.hpp"
 
+#include "FilePath.hpp"
 #include "Utils.hpp"
 
 #include <MilkdropPreset/Factory.hpp>
@@ -66,6 +67,55 @@ std::unique_ptr<Preset> PresetFactoryManager::CreatePresetFromFile(const std::st
         const std::string extension = "." + ParseExtension(filename);
 
         return factory(extension).LoadPresetFromFile(filename);
+    }
+    catch (const PresetFactoryException&)
+    {
+        throw;
+    }
+    catch (const std::exception& e)
+    {
+        throw PresetFactoryException(e.what());
+    }
+    catch (...)
+    {
+        throw PresetFactoryException("[PresetFactoryManager] Uncaught preset factory exception.");
+    }
+}
+
+std::unique_ptr<Preset> PresetFactoryManager::CreatePresetFromFile(const std::wstring& filename)
+{
+    // The URL schemes are ASCII, so these are handled by the narrow-character function.
+    static const std::wstring idleProtocol{L"idle://"};
+    static const std::wstring fileProtocol{L"file://"};
+    if (filename.compare(0, idleProtocol.length(), idleProtocol) == 0)
+    {
+        return CreatePresetFromFile(FilePath::WideToNarrow(filename));
+    }
+
+    const FilePath path(filename.compare(0, fileProtocol.length(), fileProtocol) == 0
+                            ? filename.substr(fileProtocol.length())
+                            : filename);
+
+    try
+    {
+        // Only the file name part is converted, it is needed for the extension and the preset's name.
+        const std::string narrowFilename = FilePath::WideToNarrow(path.ToPath().filename().wstring());
+        const std::string extension = "." + ParseExtension(narrowFilename);
+
+        auto& presetFactory = factory(extension);
+
+        FilePath::InputFileStream presetStream;
+        if (!path.OpenForReading(presetStream))
+        {
+            throw PresetFactoryException("[PresetFactoryManager] Could not open preset file \"" + path.ToNarrow() + "\".");
+        }
+
+        auto preset = presetFactory.LoadPresetFromStream(presetStream);
+        if (preset)
+        {
+            preset->SetFilename(narrowFilename);
+        }
+        return preset;
     }
     catch (const PresetFactoryException&)
     {

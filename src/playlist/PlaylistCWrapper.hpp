@@ -91,6 +91,22 @@ public:
                                        void* userData);
 
     /**
+     * @brief Sets the wide-character preset switch failed callback.
+     * @param callback The callback pointer.
+     * @param userData The callback context data.
+     */
+    virtual void SetPresetSwitchFailedCallbackW(projectm_playlist_preset_switch_failed_eventW callback,
+                                                void* userData);
+
+    /**
+     * @brief Sets the wide-character preset load callback.
+     * @param callback The callback pointer.
+     * @param userData The callback context data.
+     */
+    virtual void SetPresetLoadCallbackW(projectm_playlist_preset_load_eventW callback,
+                                        void* userData);
+
+    /**
      * @brief Sets the last navigation direction used to switch a preset.
      * This is used when retrying on a failed preset load, keeping the same direction/logic as in the original switch.
      * @param direction The direction.
@@ -109,6 +125,7 @@ private:
     uint32_t m_presetSwitchRetryCount{500}; //!< Number of switch retries before sending the failure event to the application.
     bool m_lastPresetSwitchFailed{false};   //!< Indicates that the last preset switch has failed.
     std::string m_lastFailedPresetFileName; //!< File name of the last failed preset.
+    FilePath m_lastFailedPresetPath;        //!< File name of the last failed preset, as stored in the playlist.
     std::string m_lastFailedPresetError;    //!< Error message of the last failure.
 
     bool m_hardCutRequested{false}; //!< Stores the type of the last requested switch attempt.
@@ -121,6 +138,12 @@ private:
 
     projectm_playlist_preset_load_event m_presetLoadEventCallback{nullptr}; //!< Preset load callback pointer set by the application.
     void* m_presetLoadEventUserData{nullptr};                               //!< Context data pointer set by the application.
+
+    projectm_playlist_preset_switch_failed_eventW m_presetSwitchFailedEventCallbackW{nullptr}; //!< Wide-character preset switch failed callback pointer set by the application.
+    void* m_presetSwitchFailedEventUserDataW{nullptr};                                         //!< Context data pointer set by the application.
+
+    projectm_playlist_preset_load_eventW m_presetLoadEventCallbackW{nullptr}; //!< Wide-character preset load callback pointer set by the application.
+    void* m_presetLoadEventUserDataW{nullptr};                                //!< Context data pointer set by the application.
 
     NavigationDirection m_lastNavigationDirection{NavigationDirection::Next}; //!< Last direction used to switch a preset.
 };
