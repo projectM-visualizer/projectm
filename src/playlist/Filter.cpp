@@ -76,7 +76,7 @@ auto Filter::ApplyExpression(const std::string& filename, const std::string& fil
         const auto *separatorwindows = strrchr(currentFilenameChar, '\\');
         if (separatorUnix != nullptr && separatorwindows != nullptr)
         {
-            currentFilenameChar = std::min(separatorUnix, separatorwindows) + 1;
+            currentFilenameChar = std::max(separatorUnix, separatorwindows) + 1;
         }
         else if (separatorUnix != nullptr)
         {
