@@ -7,6 +7,7 @@
 #include <Logging.hpp>
 
 #include <Audio/AudioConstants.hpp>
+#include <Audio/ExternalBeat.hpp>
 #include <Renderer/Platform/GLResolver.hpp>
 
 #include <projectM-4/parameters.h>
@@ -494,6 +495,31 @@ auto projectm_pcm_add_int16(projectm_handle instance, const int16_t* samples, un
 auto projectm_pcm_add_uint8(projectm_handle instance, const uint8_t* samples, unsigned int count, projectm_channels channels) -> void
 {
     PcmAdd(instance, samples, count, channels);
+}
+
+void projectm_set_external_beat_enabled(projectm_handle instance, bool enabled)
+{
+    auto* projectMInstance = handle_to_instance(instance);
+    projectMInstance->ExternalBeat().SetEnabled(enabled);
+}
+
+bool projectm_get_external_beat_enabled(projectm_handle instance)
+{
+    auto* projectMInstance = handle_to_instance(instance);
+    return projectMInstance->ExternalBeat().Enabled();
+}
+
+void projectm_trigger_external_beat(projectm_handle instance, float bass, float mid, float treb)
+{
+    auto* projectMInstance = handle_to_instance(instance);
+    projectMInstance->ExternalBeat().TriggerBeat({bass, mid, treb});
+}
+
+void projectm_set_external_beat_tempo(projectm_handle instance, double bpm, double beat_phase,
+                                      float bass, float mid, float treb)
+{
+    auto* projectMInstance = handle_to_instance(instance);
+    projectMInstance->ExternalBeat().SetTempo(bpm, beat_phase, {bass, mid, treb});
 }
 
 auto projectm_write_debug_image_on_next_frame(projectm_handle, const char*) -> void

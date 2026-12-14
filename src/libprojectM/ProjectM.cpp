@@ -26,6 +26,7 @@
 #include "PresetFactoryManager.hpp"
 #include "TimeKeeper.hpp"
 
+#include <Audio/ExternalBeat.hpp>
 #include <Audio/PCM.hpp>
 
 #include <Renderer/CopyTexture.hpp>
@@ -41,6 +42,7 @@ namespace libprojectM {
 
 ProjectM::ProjectM()
     : m_presetFactoryManager(std::make_unique<PresetFactoryManager>())
+    , m_externalBeat(std::make_unique<Audio::ExternalBeat>())
 {
     Initialize();
 }
@@ -131,6 +133,10 @@ void ProjectM::RenderFrame(uint32_t targetFramebufferObject /*= 0*/)
     // Update and retrieve audio data
     m_audioStorage.UpdateFrameAudioData(m_timeKeeper->SecondsSinceLastFrame(), m_frameCount);
     auto audioData = m_audioStorage.GetFrameAudioData();
+
+    // Beat information from the application replaces the beat values calculated from the audio data.
+    m_externalBeat->Update(m_timeKeeper->SecondsSinceLastFrame());
+    m_externalBeat->Apply(audioData);
 
     // Check if the preset isn't locked, and we've not already notified the user
     if (!m_presetChangeNotified)
@@ -600,6 +606,11 @@ void ProjectM::SetTexelOffsets(float texelOffsetX, float texelOffsetY)
 auto ProjectM::PCM() -> libprojectM::Audio::PCM&
 {
     return m_audioStorage;
+}
+
+auto ProjectM::ExternalBeat() -> Audio::ExternalBeat&
+{
+    return *m_externalBeat;
 }
 
 void ProjectM::Touch(float, float, int, int)

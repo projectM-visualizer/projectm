@@ -49,6 +49,10 @@ namespace UserSprites {
 class SpriteManager;
 } // namespace UserSprites
 
+namespace Audio {
+class ExternalBeat;
+} // namespace Audio
+
 class Preset;
 class PresetFactoryManager;
 class TimeKeeper;
@@ -238,6 +242,14 @@ public:
 
     auto PCM() -> Audio::PCM&;
 
+    /**
+     * @brief Returns the synthetic beat values calculated from beat information passed in by the application.
+     *
+     * If enabled, these replace the bass/mid/treb values calculated from the audio data.
+     * @return The external beat instance.
+     */
+    auto ExternalBeat() -> Audio::ExternalBeat&;
+
     auto WindowWidth() -> int;
 
     auto WindowHeight() -> int;
@@ -360,6 +372,7 @@ private:
     bool m_presetStartClean{false};     //!< If true, new presets start with a black canvas instead of the previous frame.
 
     std::unique_ptr<PresetFactoryManager> m_presetFactoryManager; //!< Provides access to all available preset factories.
+    std::unique_ptr<Audio::ExternalBeat> m_externalBeat;          //!< Synthetic beat values from application-provided beat information.
 
     Audio::PCM m_audioStorage;                                                    //!< Audio data buffer and analyzer instance.
     std::unique_ptr<Renderer::TextureManager> m_textureManager;                   //!< The texture manager.
