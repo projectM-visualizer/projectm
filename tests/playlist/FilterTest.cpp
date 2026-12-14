@@ -193,3 +193,18 @@ TEST(projectMPlaylistFilter, MatchEverything)
     EXPECT_FALSE(filter.Passes("/path/of/my/TestPreset.milk"));
     EXPECT_FALSE(filter.Passes("/another/something/completely/different"));
 }
+
+// Directory scans on Windows return paths with mixed separators, e.g. "C:/presets\TestString.milk".
+// Filters without a path separator must be matched against the file name after the last separator.
+TEST(projectMPlaylistFilter, MixedPathSeparators)
+{
+    Filter filter;
+
+    filter.SetList({"-TestString.milk", "-Other*"});
+
+    EXPECT_FALSE(filter.Passes("C:/path/to\\TestString.milk"));
+    EXPECT_FALSE(filter.Passes("C:\\path\\to/TestString.milk"));
+    EXPECT_FALSE(filter.Passes("/path\\to/sub\\OtherPreset.milk"));
+    EXPECT_TRUE(filter.Passes("C:/path/to\\Teststring.milk"));
+    EXPECT_TRUE(filter.Passes("C:/path/Other\\Teststring.milk"));
+}
