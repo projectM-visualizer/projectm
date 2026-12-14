@@ -12,6 +12,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <iterator>
+#include <limits>
 #include <memory>
 #include <random>
 #include <vector>
@@ -24,7 +26,7 @@
 namespace libprojectM {
 namespace Renderer {
 
-TextureManager::TextureManager(const std::vector<std::string>& textureSearchPaths)
+TextureManager::TextureManager(const std::vector<FilePath>& textureSearchPaths)
     : m_textureSearchPaths(textureSearchPaths)
     , m_placeholderTexture(std::make_shared<Texture>("placeholder", 1, 1, false))
 {
@@ -239,7 +241,7 @@ auto TextureManager::TryLoadingTexture(const std::string& name) -> TextureSample
 
         if (texture)
         {
-            LOG_DEBUG("[TextureManager] Loaded texture \"" + unqualifiedName + "\" from file: " + file.filePath);
+            LOG_DEBUG("[TextureManager] Loaded texture \"" + unqualifiedName + "\" from file: " + (file.wideFilePath.empty() ? file.filePath : FilePath::WideToNarrow(file.wideFilePath)));
             return {texture, m_samplers.at({wrapMode, filterMode}), name, unqualifiedName};
         }
     }
@@ -255,6 +257,11 @@ auto TextureManager::LoadTexture(const ScannedFile& file) -> std::shared_ptr<Tex
     if (m_textures.find(file.lowerCaseBaseName) != m_textures.end())
     {
         return m_textures.at(file.lowerCaseBaseName);
+    }
+
+    if (!file.wideFilePath.empty())
+    {
+        return LoadWideTexture(file);
     }
 
     int width{};
@@ -278,6 +285,53 @@ auto TextureManager::LoadTexture(const ScannedFile& file) -> std::shared_ptr<Tex
     m_textureStats.insert({file.lowerCaseBaseName, {memoryBytes}});
 
     return newTexture;
+}
+
+auto TextureManager::LoadWideTexture(const ScannedFile& file) -> std::shared_ptr<Texture>
+{
+    int width{};
+    int height{};
+
+    std::unique_ptr<stbi_uc, decltype(&free)> imageData(LoadImageFile(file.wideFilePath, width, height), free);
+
+    if (imageData.get() == nullptr)
+    {
+        LOG_DEBUG("[TextureManager] Failed to decode image data.");
+        return {};
+    }
+
+    auto format = TextureFormatFromChannels(4);
+    auto newTexture = std::make_shared<Texture>(file.lowerCaseBaseName, reinterpret_cast<const void*>(imageData.get()), GL_TEXTURE_2D, width, height, 0, format, format, GL_UNSIGNED_BYTE, true);
+
+    imageData.reset();
+
+    uint32_t const memoryBytes = width * height * 4; // RGBA, unsigned byte color channels.
+    m_textures[file.lowerCaseBaseName] = newTexture;
+    m_textureStats.insert({file.lowerCaseBaseName, {memoryBytes}});
+
+    return newTexture;
+}
+
+auto TextureManager::LoadImageFile(const std::wstring& filePath, int& width, int& height) -> unsigned char*
+{
+    // stb_image can only open files with narrow-character names, so the file is read here, using the
+    // wide-character name, and then decoded from memory.
+    FilePath::InputFileStream imageFile;
+    if (!FilePath(filePath).OpenForReading(imageFile))
+    {
+        return nullptr;
+    }
+
+    std::vector<char> fileData{std::istreambuf_iterator<char>(imageFile), std::istreambuf_iterator<char>()};
+    if (fileData.empty() || fileData.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
+    {
+        return nullptr;
+    }
+
+    // Some stb_image decoders don't check the channel count pointer for NULL, so always pass one.
+    int channelsInFile{};
+    return stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(fileData.data()), static_cast<int>(fileData.size()),
+                                 &width, &height, &channelsInFile, 4);
 }
 
 auto TextureManager::GetRandomTexture(const std::string& randomName) -> TextureSamplerDescriptor
@@ -341,12 +395,13 @@ auto TextureManager::GetRandomTexture(const std::string& randomName) -> TextureS
     return {desc.Texture(), desc.Sampler(), randomName, randomName};
 }
 
-void TextureManager::AddTextureFile(const std::string& fileName, const std::string& baseName)
+void TextureManager::AddTextureFile(const FilePath& fileName, const std::string& baseName)
 {
     std::string lowerCaseBaseName = Utils::ToLower(baseName);
 
     ScannedFile file;
-    file.filePath = fileName;
+    file.filePath = fileName.Narrow();
+    file.wideFilePath = fileName.Wide();
     file.lowerCaseBaseName = lowerCaseBaseName;
 
     m_scannedTextureFiles.push_back(std::move(file));

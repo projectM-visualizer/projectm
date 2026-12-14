@@ -38,6 +38,10 @@ extern "C" {
  * Calling this method will clear and reload all textures, including the main rendering texture.
  * Can cause a small delay/lag in rendering. Only use if texture paths were changed.
  *
+ * The paths are used as-is, so they have to be in the encoding the platform uses for narrow file
+ * names, e.g. the active ANSI code page on Windows. Use projectm_set_texture_search_pathsW() for
+ * wide-character paths.
+ *
  * @param instance The projectM instance handle.
  * @param texture_search_paths A list of texture search paths.
  * @param count The number of paths in the list.
@@ -46,6 +50,38 @@ extern "C" {
 PROJECTM_EXPORT void projectm_set_texture_search_paths(projectm_handle instance,
                                                        const char** texture_search_paths,
                                                        size_t count);
+
+/**
+ * @brief Sets the texture search paths, using wide-character paths.
+ *
+ * Same as projectm_set_texture_search_paths(), but with wide-character paths. On Windows, the
+ * directories are scanned with the wide-character file API, so texture files with any characters
+ * in their names are found.
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ *
+ * @param instance The projectM instance handle.
+ * @param texture_search_paths A list of texture search paths.
+ * @param count The number of paths in the list.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_set_texture_search_pathsW(projectm_handle instance,
+                                                        const wchar_t** texture_search_paths,
+                                                        size_t count);
+
+/**
+ * @brief Sets the texture search paths, using narrow-character paths.
+ *
+ * Same as projectm_set_texture_search_paths().
+ *
+ * @param instance The projectM instance handle.
+ * @param texture_search_paths A list of texture search paths.
+ * @param count The number of paths in the list.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_set_texture_search_pathsA(projectm_handle instance,
+                                                        const char** texture_search_paths,
+                                                        size_t count);
 
 /**
  * @brief Sets a user-specified frame time in fractional seconds.

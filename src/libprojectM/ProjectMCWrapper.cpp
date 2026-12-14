@@ -1,5 +1,6 @@
 #include "ProjectMCWrapper.hpp"
 
+#include "FilePath.hpp"
 #include "Renderer/Platform/GladLoader.hpp"
 
 #include <projectM-4/projectM.h>
@@ -34,6 +35,28 @@ void projectMWrapper::PresetSwitchFailedEvent(const std::string& presetFilename,
     {
         m_presetSwitchFailedEventCallback(presetFilename.c_str(),
                                           failureMessage.c_str(), m_presetSwitchFailedEventUserData);
+    }
+
+    if (m_presetSwitchFailedEventCallbackW)
+    {
+        m_presetSwitchFailedEventCallbackW(FilePath::NarrowToWide(presetFilename).c_str(),
+                                           FilePath::NarrowToWide(failureMessage).c_str(), m_presetSwitchFailedEventUserDataW);
+    }
+}
+
+void projectMWrapper::PresetSwitchFailedEvent(const std::wstring& presetFilename,
+                                              const std::string& failureMessage) const
+{
+    if (m_presetSwitchFailedEventCallback)
+    {
+        m_presetSwitchFailedEventCallback(FilePath::WideToNarrow(presetFilename).c_str(),
+                                          failureMessage.c_str(), m_presetSwitchFailedEventUserData);
+    }
+
+    if (m_presetSwitchFailedEventCallbackW)
+    {
+        m_presetSwitchFailedEventCallbackW(presetFilename.c_str(),
+                                           FilePath::NarrowToWide(failureMessage).c_str(), m_presetSwitchFailedEventUserDataW);
     }
 }
 
@@ -125,6 +148,19 @@ void projectm_load_preset_file(projectm_handle instance, const char* filename,
     projectMInstance->LoadPresetFile(filename, smooth_transition);
 }
 
+void projectm_load_preset_fileW(projectm_handle instance, const wchar_t* filename,
+                                bool smooth_transition)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    projectMInstance->LoadPresetFile(std::wstring(filename != nullptr ? filename : L""), smooth_transition);
+}
+
+void projectm_load_preset_fileA(projectm_handle instance, const char* filename,
+                                bool smooth_transition)
+{
+    projectm_load_preset_file(instance, filename, smooth_transition);
+}
+
 void projectm_load_preset_data(projectm_handle instance, const char* data,
                                bool smooth_transition)
 {
@@ -147,6 +183,20 @@ void projectm_set_preset_switch_failed_event_callback(projectm_handle instance,
     auto projectMInstance = handle_to_instance(instance);
     projectMInstance->m_presetSwitchFailedEventCallback = callback;
     projectMInstance->m_presetSwitchFailedEventUserData = user_data;
+}
+
+void projectm_set_preset_switch_failed_event_callbackW(projectm_handle instance,
+                                                       projectm_preset_switch_failed_eventW callback, void* user_data)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    projectMInstance->m_presetSwitchFailedEventCallbackW = callback;
+    projectMInstance->m_presetSwitchFailedEventUserDataW = user_data;
+}
+
+void projectm_set_preset_switch_failed_event_callbackA(projectm_handle instance,
+                                                       projectm_preset_switch_failed_eventA callback, void* user_data)
+{
+    projectm_set_preset_switch_failed_event_callback(instance, callback, user_data);
 }
 
 void projectm_set_texture_load_event_callback(projectm_handle instance,
@@ -196,6 +246,29 @@ void projectm_set_texture_search_paths(projectm_handle instance,
     }
 
     projectMInstance->SetTexturePaths(texturePaths);
+}
+
+void projectm_set_texture_search_pathsW(projectm_handle instance,
+                                        const wchar_t** texture_search_paths,
+                                        size_t count)
+{
+    auto projectMInstance = handle_to_instance(instance);
+
+    std::vector<std::wstring> texturePaths;
+
+    for (size_t index = 0; index < count; index++)
+    {
+        texturePaths.emplace_back(texture_search_paths[index]);
+    }
+
+    projectMInstance->SetTexturePaths(texturePaths);
+}
+
+void projectm_set_texture_search_pathsA(projectm_handle instance,
+                                        const char** texture_search_paths,
+                                        size_t count)
+{
+    projectm_set_texture_search_paths(instance, texture_search_paths, count);
 }
 
 void projectm_reset_textures(projectm_handle instance)
