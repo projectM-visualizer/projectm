@@ -7,12 +7,6 @@
 namespace libprojectM {
 namespace Renderer {
 
-#ifdef USE_GLES
-static constexpr char ShaderVersion[] = "#version 300 es\n\n";
-#else
-static constexpr char ShaderVersion[] = "#version 330\n\n";
-#endif
-
 static constexpr char FlashLimiterVertexShader[] = R"(
 precision highp float;
 
@@ -147,8 +141,8 @@ auto FlashLimiter::BindShader(ShaderCache& shaderCache) -> std::shared_ptr<Shade
 
     if (!shader)
     {
-        std::string vertexShader(ShaderVersion);
-        std::string fragmentShader(ShaderVersion);
+        std::string vertexShader(Shader::VersionHeader());
+        std::string fragmentShader(Shader::VersionHeader());
         vertexShader.append(FlashLimiterVertexShader);
         fragmentShader.append(FlashLimiterFragmentShader);
 
