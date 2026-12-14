@@ -10,9 +10,6 @@ include_directories(
         "${PROJECTM_SOURCE_DIR}/vendor/glad/include"
         )
 
-# All code using the glad headers needs the prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
-add_compile_options(${PROJECTM_GLAD_FORCE_INCLUDE})
-
 add_subdirectory(Audio)
 add_subdirectory(MilkdropPreset)
 add_subdirectory(Renderer)
@@ -38,6 +35,8 @@ add_library(projectM_main OBJECT
         )
 
 target_link_libraries(projectM_main
+        PRIVATE
+        glad_symbol_prefix # Prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
         PUBLIC
         Audio
         MilkdropPreset

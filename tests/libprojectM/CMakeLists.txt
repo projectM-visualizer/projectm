@@ -1,7 +1,7 @@
 find_package(GTest 1.10 REQUIRED NO_MODULE)
 
 # The tests use libprojectM's headers, which include glad, see cmake/VendoredSymbols.cmake.
-add_compile_options(${PROJECTM_GLAD_FORCE_INCLUDE})
+link_libraries(glad_symbol_prefix)
 
 # Compile-test C API headers
 set(INCLUDE_FILES
