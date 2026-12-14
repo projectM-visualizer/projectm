@@ -33,16 +33,17 @@ endif()
 # Give all global glad symbols a projectM-specific prefix, see cmake/VendoredSymbols.cmake. The names
 # are read from the GLAD_API_CALL declarations of the generated headers.
 include(VendoredSymbols)
-file(GLOB _glad_headers "${CMAKE_CURRENT_SOURCE_DIR}/include/glad/*.h")
-projectm_vendored_symbols_from_declarations(_glad_symbols "^GLAD_API_CALL " ${_glad_headers})
-projectm_write_vendored_symbol_header(_glad_force_include
-        "${CMAKE_CURRENT_BINARY_DIR}/glad_symbol_prefix.h"
-        glad
-        ${_glad_symbols}
+projectm_add_vendored_symbol_header(glad_symbol_prefix
+        LIBRARY glad
+        HEADER "${CMAKE_CURRENT_BINARY_DIR}/glad_symbol_prefix.h"
+        DECLARATION_MACRO GLAD_API_CALL
+        SCAN_FILES
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/glad/egl.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/glad/gl.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/glad/gles2.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/glad/glx.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/glad/wgl.h
         )
-
-# The option force-including the header, for all targets using the glad headers.
-set(PROJECTM_GLAD_FORCE_INCLUDE "${_glad_force_include}" CACHE INTERNAL "Compile option force-including the glad symbol prefix header")
 
 # build glad objects
 add_library(glad_obj
@@ -50,9 +51,9 @@ add_library(glad_obj
         ${SOURCES}
         )
 
-target_compile_options(glad_obj
+target_link_libraries(glad_obj
         PRIVATE
-        ${PROJECTM_GLAD_FORCE_INCLUDE}
+        glad_symbol_prefix
         )
 
 target_include_directories(glad_obj
@@ -74,9 +75,9 @@ target_include_directories(glad
         )
 
 # Targets linking glad need the same prefixed symbol names.
-target_compile_options(glad
+target_link_libraries(glad
         PUBLIC
-        ${PROJECTM_GLAD_FORCE_INCLUDE}
+        $<BUILD_INTERFACE:glad_symbol_prefix>
         )
 
 target_compile_definitions(glad_obj
