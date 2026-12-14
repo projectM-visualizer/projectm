@@ -72,6 +72,19 @@ public:
     std::unique_ptr<Preset> CreatePresetFromFile(const std::string& filename);
 
     /**
+     * @brief Loads a preset by a given wide-character filename or URL.
+     *
+     * Same as the narrow-character overload. The file is opened with its wide-character name, and the
+     * preset is then loaded from the file's contents.
+     *
+     * @param filename The filename/URL to load.
+     * @throws PresetFactoryException If any error occurs during preset loading. Exception message
+     *                                contains additional details.
+     * @return A valid pointer to the loaded preset.
+     */
+    std::unique_ptr<Preset> CreatePresetFromFile(const std::wstring& filename);
+
+    /**
      * @brief Loads a preset from a stream.
      * @param extension The "original" extension. Used to determine preset data format.
      * @param data A stream with preset data to load.

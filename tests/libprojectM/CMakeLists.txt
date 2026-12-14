@@ -43,6 +43,7 @@ add_executable(projectM-unittest
         HLSLPreprocessorTest.cpp
         UtilsTest.cpp
         WaveformAlignerTest.cpp
+        FilePathTest.cpp
 
         $<TARGET_OBJECTS:Audio>
         $<TARGET_OBJECTS:MilkdropPreset>

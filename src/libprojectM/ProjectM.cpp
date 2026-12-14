@@ -21,6 +21,7 @@
 
 #include "ProjectM.hpp"
 
+#include "FilePath.hpp"
 #include "Logging.hpp"
 #include "Preset.hpp"
 #include "PresetFactoryManager.hpp"
@@ -38,6 +39,26 @@
 #include <UserSprites/SpriteManager.hpp>
 
 namespace libprojectM {
+
+namespace {
+
+/**
+ * @brief Returns the texture search paths for the texture manager.
+ * @param narrowPaths The narrow-character paths.
+ * @param widePaths The wide-character paths. Used instead of the narrow ones if not empty.
+ * @return The texture search paths.
+ */
+auto TextureSearchPaths(const std::vector<std::string>& narrowPaths,
+                        const std::vector<std::wstring>& widePaths) -> std::vector<FilePath>
+{
+    if (!widePaths.empty())
+    {
+        return {widePaths.begin(), widePaths.end()};
+    }
+    return {narrowPaths.begin(), narrowPaths.end()};
+}
+
+} // namespace
 
 ProjectM::ProjectM()
     : m_presetFactoryManager(std::make_unique<PresetFactoryManager>())
@@ -58,7 +79,25 @@ void ProjectM::PresetSwitchFailedEvent(const std::string&, const std::string&) c
 {
 }
 
+void ProjectM::PresetSwitchFailedEvent(const std::wstring&, const std::string&) const
+{
+}
+
 void ProjectM::LoadPresetFile(const std::string& presetFilename, bool smoothTransition)
+{
+    try
+    {
+        m_textureManager->PurgeTextures();
+        StartPresetTransition(m_presetFactoryManager->CreatePresetFromFile(presetFilename), !smoothTransition);
+    }
+    catch (const std::exception& ex)
+    {
+        LOG_ERROR(ex.what());
+        PresetSwitchFailedEvent(presetFilename, ex.what());
+    }
+}
+
+void ProjectM::LoadPresetFile(const std::wstring& presetFilename, bool smoothTransition)
 {
     try
     {
@@ -89,7 +128,19 @@ void ProjectM::LoadPresetData(std::istream& presetData, bool smoothTransition)
 void ProjectM::SetTexturePaths(std::vector<std::string> texturePaths)
 {
     m_textureSearchPaths = std::move(texturePaths);
-    m_textureManager = std::make_unique<Renderer::TextureManager>(m_textureSearchPaths);
+    m_textureSearchPathsW.clear();
+    m_textureManager = std::make_unique<Renderer::TextureManager>(TextureSearchPaths(m_textureSearchPaths, m_textureSearchPathsW));
+    if (m_textureLoadCallback)
+    {
+        m_textureManager->SetTextureLoadCallback(m_textureLoadCallback);
+    }
+}
+
+void ProjectM::SetTexturePaths(std::vector<std::wstring> texturePaths)
+{
+    m_textureSearchPaths.clear();
+    m_textureSearchPathsW = std::move(texturePaths);
+    m_textureManager = std::make_unique<Renderer::TextureManager>(TextureSearchPaths(m_textureSearchPaths, m_textureSearchPathsW));
     if (m_textureLoadCallback)
     {
         m_textureManager->SetTextureLoadCallback(m_textureLoadCallback);
@@ -98,7 +149,7 @@ void ProjectM::SetTexturePaths(std::vector<std::string> texturePaths)
 
 void ProjectM::ResetTextures()
 {
-    m_textureManager = std::make_unique<Renderer::TextureManager>(m_textureSearchPaths);
+    m_textureManager = std::make_unique<Renderer::TextureManager>(TextureSearchPaths(m_textureSearchPaths, m_textureSearchPathsW));
     if (m_textureLoadCallback)
     {
         m_textureManager->SetTextureLoadCallback(m_textureLoadCallback);
@@ -266,7 +317,7 @@ void ProjectM::Initialize()
                                                 m_hardCutDuration,
                                                 m_easterEgg);
 
-    m_textureManager = std::make_unique<Renderer::TextureManager>(m_textureSearchPaths);
+    m_textureManager = std::make_unique<Renderer::TextureManager>(TextureSearchPaths(m_textureSearchPaths, m_textureSearchPathsW));
     m_shaderCache = std::make_unique<Renderer::ShaderCache>();
 
     m_transitionShaderManager = std::make_unique<Renderer::TransitionShaderManager>();

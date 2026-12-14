@@ -98,7 +98,7 @@ target_link_libraries(Renderer
 
 if(PROJECTM_FILESYSTEM_USE_BOOST)
     target_link_libraries(Renderer
-        PRIVATE
+        PUBLIC # Included by FilePath.hpp, which is used in TextureManager.hpp
         ${PROJECTM_FILESYSTEM_LIBRARY}
     )
 endif()
