@@ -107,7 +107,7 @@ body:
     attributes:
       label: Additional Project, OS and Toolset Details
       description: Please provide all additional information that helps us to reproduce the issue. This includes specific tool and dependency versions.
-      placeholder: "Using Visual Studio 2022, Linux distribution and version, building on a Raspberry Pi, ..."
+      placeholder: "Using Visual Studio 2026, Linux distribution and version, building on a Raspberry Pi, ..."
     validations:
       required: false
   - type: dropdown
