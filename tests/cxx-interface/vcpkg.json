@@ -4,6 +4,9 @@
   "description": "Tests the projectM C++ interface.",
   "homepage": "https://github.com/projectM-visualizer/projectm",
   "license": "LGPL-2.1-only",
+  "dependencies": [
+    "projectm-eval"
+  ],
   "features": {
     "boost-filesystem": {
       "description": "Force using boost::filesystem instead of std::filesystem",
