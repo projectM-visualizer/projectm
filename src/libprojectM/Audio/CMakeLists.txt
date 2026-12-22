@@ -18,6 +18,8 @@ target_include_directories(Audio
         )
 
 target_link_libraries(Audio
+        PRIVATE
+        glad_symbol_prefix # Prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
         PUBLIC
         libprojectM::API
         )
