@@ -20,6 +20,8 @@ class FinalComposite : public Renderer::RenderItem
 public:
     FinalComposite();
 
+    ~FinalComposite() override;
+
     void InitVertexAttrib() override;
 
     /**
