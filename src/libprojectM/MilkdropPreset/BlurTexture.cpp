@@ -119,8 +119,6 @@ void BlurTexture::Update(const Renderer::Texture& sourceTexture, const PerFrameC
         return;
     }
 
-    AllocateTextures(sourceTexture);
-
     unsigned int const passes = static_cast<int>(m_blurLevel) * 2;
     auto const blur1EdgeDarken = static_cast<float>(*perFrameContext.blur1_edge_darken);
 
@@ -151,6 +149,9 @@ void BlurTexture::Update(const Renderer::Texture& sourceTexture, const PerFrameC
     GLint origDrawFramebuffer;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &origReadFramebuffer);
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &origDrawFramebuffer);
+
+    // Resizing unbinds the current framebuffer, so this has to come after saving it.
+    AllocateTextures(sourceTexture);
 
     m_blurFramebuffer.Bind(0);
 
