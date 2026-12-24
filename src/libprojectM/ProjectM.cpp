@@ -455,6 +455,23 @@ auto ProjectM::PresetStartClean() const -> bool
     return m_presetStartClean;
 }
 
+void ProjectM::SetEnabledTransitions(uint32_t transitionMask)
+{
+    if (m_transitionShaderManager)
+    {
+        m_transitionShaderManager->SetEnabledTransitions(transitionMask);
+    }
+}
+
+auto ProjectM::EnabledTransitions() const -> uint32_t
+{
+    if (m_transitionShaderManager)
+    {
+        return m_transitionShaderManager->EnabledTransitions();
+    }
+    return Renderer::TransitionShaderManager::kTransitionAll;
+}
+
 void ProjectM::SetFrameTime(double secondsSinceStart)
 {
     m_timeKeeper->SetFrameTime(secondsSinceStart);

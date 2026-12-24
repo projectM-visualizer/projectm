@@ -8,6 +8,7 @@
 
 #include <Audio/AudioConstants.hpp>
 #include <Renderer/Platform/GLResolver.hpp>
+#include <Renderer/TransitionShaderManager.hpp>
 
 #include <projectM-4/parameters.h>
 #include <projectM-4/render_opengl.h>
@@ -466,6 +467,33 @@ bool projectm_get_preset_start_clean(projectm_handle instance)
 {
     auto projectMInstance = handle_to_instance(instance);
     return projectMInstance->PresetStartClean();
+}
+
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_CIRCLE) == libprojectM::Renderer::TransitionShaderManager::kTransitionCircle,
+              "PROJECTM_TRANSITION_CIRCLE must match TransitionShaderManager::kTransitionCircle");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_PLASMA) == libprojectM::Renderer::TransitionShaderManager::kTransitionPlasma,
+              "PROJECTM_TRANSITION_PLASMA must match TransitionShaderManager::kTransitionPlasma");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_SIMPLE_BLEND) == libprojectM::Renderer::TransitionShaderManager::kTransitionSimpleBlend,
+              "PROJECTM_TRANSITION_SIMPLE_BLEND must match TransitionShaderManager::kTransitionSimpleBlend");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_SWEEP) == libprojectM::Renderer::TransitionShaderManager::kTransitionSweep,
+              "PROJECTM_TRANSITION_SWEEP must match TransitionShaderManager::kTransitionSweep");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_WARP) == libprojectM::Renderer::TransitionShaderManager::kTransitionWarp,
+              "PROJECTM_TRANSITION_WARP must match TransitionShaderManager::kTransitionWarp");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_ZOOM_BLUR) == libprojectM::Renderer::TransitionShaderManager::kTransitionZoomBlur,
+              "PROJECTM_TRANSITION_ZOOM_BLUR must match TransitionShaderManager::kTransitionZoomBlur");
+static_assert(static_cast<uint32_t>(PROJECTM_TRANSITION_ALL) == libprojectM::Renderer::TransitionShaderManager::kTransitionAll,
+              "PROJECTM_TRANSITION_ALL must match TransitionShaderManager::kTransitionAll");
+
+void projectm_set_transition_types(projectm_handle instance, uint32_t transition_mask)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    projectMInstance->SetEnabledTransitions(transition_mask);
+}
+
+uint32_t projectm_get_transition_types(projectm_handle instance)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    return projectMInstance->EnabledTransitions();
 }
 
 unsigned int projectm_pcm_get_max_samples()

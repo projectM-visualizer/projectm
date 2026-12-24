@@ -236,6 +236,18 @@ public:
      */
     auto PresetStartClean() const -> bool;
 
+    /**
+     * @brief Sets the bitmask of enabled built-in preset transition types.
+     * @param transitionMask Bitmask of enabled transition flags.
+     */
+    void SetEnabledTransitions(uint32_t transitionMask);
+
+    /**
+     * @brief Returns the bitmask of currently enabled built-in preset transition types.
+     * @return Bitmask of enabled transition flags.
+     */
+    auto EnabledTransitions() const -> uint32_t;
+
     auto PCM() -> Audio::PCM&;
 
     auto WindowWidth() -> int;

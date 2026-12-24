@@ -394,6 +394,28 @@ PROJECTM_EXPORT void projectm_set_preset_start_clean(projectm_handle instance, b
  */
 PROJECTM_EXPORT bool projectm_get_preset_start_clean(projectm_handle instance);
 
+/**
+ * @brief Sets the bitmask of enabled built-in preset transition types.
+ *
+ * When switching presets smoothly, projectM randomly selects from the built-in transition shaders
+ * enabled in this bitmask. Combine ::projectm_transition_type flags with bitwise OR, or pass
+ * ::PROJECTM_TRANSITION_ALL to enable all built-in transitions. If no valid transition bit is set,
+ * ::PROJECTM_TRANSITION_SIMPLE_BLEND is used as a fallback.
+ *
+ * @param instance The projectM instance handle.
+ * @param transition_mask Bitmask of enabled ::projectm_transition_type flags. Default: PROJECTM_TRANSITION_ALL
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_set_transition_types(projectm_handle instance, uint32_t transition_mask);
+
+/**
+ * @brief Returns the bitmask of enabled built-in preset transition types.
+ * @param instance The projectM instance handle.
+ * @return Bitmask of enabled ::projectm_transition_type flags.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT uint32_t projectm_get_transition_types(projectm_handle instance);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

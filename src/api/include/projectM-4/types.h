@@ -93,6 +93,21 @@ typedef enum
     PROJECTM_LOG_LEVEL_FATAL = 6   //!< Irrecoverable errors preventing projectM from working.
 } projectm_log_level;
 
+/**
+ * Bitmask flags for selecting which built-in preset transition shaders are enabled.
+ * @since 4.2.0
+ */
+typedef enum
+{
+    PROJECTM_TRANSITION_CIRCLE = 1 << 0,       //!< Circular wipe transition.
+    PROJECTM_TRANSITION_PLASMA = 1 << 1,       //!< Fractal plasma noise dissolve transition.
+    PROJECTM_TRANSITION_SIMPLE_BLEND = 1 << 2, //!< Simple linear/cosine crossfade transition.
+    PROJECTM_TRANSITION_SWEEP = 1 << 3,        //!< Directional sweep wipe transition.
+    PROJECTM_TRANSITION_WARP = 1 << 4,         //!< Horizontal/vertical warp transition.
+    PROJECTM_TRANSITION_ZOOM_BLUR = 1 << 5,    //!< Radial zoom blur transition.
+    PROJECTM_TRANSITION_ALL = (1 << 6) - 1     //!< All built-in transitions enabled (default).
+} projectm_transition_type;
+
 #ifdef __cplusplus
 } // extern "C"
 #endif
