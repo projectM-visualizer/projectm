@@ -18,12 +18,12 @@ MotionVectors::MotionVectors(PresetState& presetState)
     m_motionVectorMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::Lines);
 }
 
-void MotionVectors::Draw(const PerFrameContext& presetPerFrameContext, std::shared_ptr<Renderer::Texture> motionTexture)
+auto MotionVectors::Draw(const PerFrameContext& presetPerFrameContext, std::shared_ptr<Renderer::Texture> motionTexture) -> bool
 {
     // Don't draw if invisible.
     if (*presetPerFrameContext.mv_a < 0.0001f)
     {
-        return;
+        return false;
     }
 
     int countX = static_cast<int>(*presetPerFrameContext.mv_x);
@@ -31,7 +31,7 @@ void MotionVectors::Draw(const PerFrameContext& presetPerFrameContext, std::shar
 
     if (countX <= 0 || countY <= 0)
     {
-        return;
+        return false;
     }
 
     float divertX = static_cast<float>(*presetPerFrameContext.mv_x) - static_cast<float>(countX);
@@ -121,6 +121,8 @@ void MotionVectors::Draw(const PerFrameContext& presetPerFrameContext, std::shar
 #endif
 
     Renderer::BlendMode::SetBlendActive(false);
+
+    return true;
 }
 
 std::shared_ptr<Renderer::Shader> MotionVectors::GetShader()

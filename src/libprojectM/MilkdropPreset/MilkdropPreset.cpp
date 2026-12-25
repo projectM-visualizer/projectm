@@ -140,13 +140,17 @@ void MilkdropPreset::RenderFrame(const libprojectM::Audio::FrameAudioData& audio
     m_framebuffer.Bind(m_previousFrameBuffer);
     // Motion vector field. Drawn to the previous frame texture before warping it.
     // Only do it after drawing one frame after init or resize.
-    if (!m_isFirstFrame)
+    if (m_isFirstFrame || m_motionVectors.Draw(m_perFrameContext, m_motionVectorUVMap->Texture()))
     {
-        m_motionVectors.Draw(m_perFrameContext, m_motionVectorUVMap->Texture());
+        m_flipTextureIsCurrent = false;
     }
 
     // y-flip the previous frame and assign the flipped texture as "main"
-    m_flipTexture.Draw(*renderContext.shaderCache, m_framebuffer.GetColorAttachmentTexture(m_previousFrameBuffer, 0), nullptr, true, false);
+    // If nothing was drawn into the image since the last frame, the texture used for the composite shader is still valid.
+    if (!m_flipTextureIsCurrent)
+    {
+        m_flipTexture.Draw(*renderContext.shaderCache, m_framebuffer.GetColorAttachmentTexture(m_previousFrameBuffer, 0), nullptr, true, false);
+    }
     m_state.mainTexture = m_flipTexture.Texture();
 
     // We now draw to the current framebuffer.
@@ -195,6 +199,7 @@ void MilkdropPreset::RenderFrame(const libprojectM::Audio::FrameAudioData& audio
     // y-flip the image for final compositing again
     m_flipTexture.Draw(*renderContext.shaderCache, m_framebuffer.GetColorAttachmentTexture(m_currentFrameBuffer, 0), nullptr, true, false);
     m_state.mainTexture = m_flipTexture.Texture();
+    m_flipTextureIsCurrent = true;
 
     // We no longer need the previous frame image, use it to render the final composite.
     m_framebuffer.BindRead(m_currentFrameBuffer);
@@ -206,6 +211,7 @@ void MilkdropPreset::RenderFrame(const libprojectM::Audio::FrameAudioData& audio
     {
         // Flip texture again in "previous" framebuffer as old-school effects are still upside down.
         m_flipTexture.Draw(*renderContext.shaderCache, m_framebuffer.GetColorAttachmentTexture(m_previousFrameBuffer, 0), m_framebuffer, m_previousFrameBuffer, true, false);
+        m_flipTextureIsCurrent = false;
     }
 
     // Swap framebuffer IDs for the next frame.
@@ -244,6 +250,7 @@ void MilkdropPreset::DrawInitialImage(const std::shared_ptr<Renderer::Texture>& 
 
     // Render to previous framebuffer, as this is the image used to draw the next frame on.
     m_flipTexture.Draw(*renderContext.shaderCache, image, m_framebuffer, m_previousFrameBuffer);
+    m_flipTextureIsCurrent = false;
 }
 
 void MilkdropPreset::BindFramebuffer()
@@ -251,6 +258,9 @@ void MilkdropPreset::BindFramebuffer()
     if (m_framebuffer.Width() > 0 && m_framebuffer.Height() > 0)
     {
         m_framebuffer.BindDraw(m_previousFrameBuffer);
+
+        // The caller will draw into the image.
+        m_flipTextureIsCurrent = false;
     }
 }
 
