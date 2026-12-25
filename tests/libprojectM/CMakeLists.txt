@@ -41,6 +41,7 @@ add_executable(projectM-unittest
         PCMTest.cpp
         PresetFileParserTest.cpp
         HLSLPreprocessorTest.cpp
+        TimeKeeperTest.cpp
         UtilsTest.cpp
         WaveformAlignerTest.cpp
 
