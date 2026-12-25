@@ -136,6 +136,7 @@ private:
     FinalComposite m_finalComposite; //!< Final composite shader or filters.
 
     bool m_isFirstFrame{true}; //!< Controls drawing the motion vectors starting with the second frame.
+    bool m_flipTextureIsCurrent{false}; //!< True if the flip texture contains the flipped previous frame image.
 };
 
 } // namespace MilkdropPreset

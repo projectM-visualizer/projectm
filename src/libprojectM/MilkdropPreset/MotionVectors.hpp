@@ -29,8 +29,9 @@ public:
      * Renders the motion vectors.
      * @param presetPerFrameContext The per-frame context variables.
      * @param motionTexture The u/v "motion" texture written by the warp shader.
+     * @return True if the motion vectors were drawn, false if they're invisible.
      */
-    void Draw(const PerFrameContext& presetPerFrameContext, std::shared_ptr<Renderer::Texture> motionTexture);
+    auto Draw(const PerFrameContext& presetPerFrameContext, std::shared_ptr<Renderer::Texture> motionTexture) -> bool;
 
 private:
     std::shared_ptr<Renderer::Shader> GetShader();
