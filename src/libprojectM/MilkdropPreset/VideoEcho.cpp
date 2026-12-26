@@ -15,25 +15,12 @@ VideoEcho::VideoEcho(const PresetState& presetState)
 
 void VideoEcho::Draw()
 {
-    float const aspect = m_presetState.renderContext.viewportSizeX / static_cast<float>(m_presetState.renderContext.viewportSizeY * m_presetState.renderContext.invAspectY);
-    float aspectMultX = 1.0f;
-    float aspectMultY = 1.0f;
-
-    if (aspect > 1)
-    {
-        aspectMultY = aspect;
-    }
-    else
-    {
-        aspectMultX = 1.0f / aspect;
-    }
-
     float const fOnePlusInvWidth = 1.0f + 1.0f / static_cast<float>(m_presetState.renderContext.viewportSizeX);
     float const fOnePlusInvHeight = 1.0f + 1.0f / static_cast<float>(m_presetState.renderContext.viewportSizeY);
-    m_echoMesh.Vertices().Set({{-fOnePlusInvWidth * aspectMultX, fOnePlusInvHeight * aspectMultY},
-                               {fOnePlusInvWidth * aspectMultX, fOnePlusInvHeight * aspectMultY},
-                               {-fOnePlusInvWidth * aspectMultX, -fOnePlusInvHeight * aspectMultY},
-                               {fOnePlusInvWidth * aspectMultX, -fOnePlusInvHeight * aspectMultY}});
+    m_echoMesh.Vertices().Set({{-fOnePlusInvWidth, fOnePlusInvHeight},
+                               {fOnePlusInvWidth, fOnePlusInvHeight},
+                               {-fOnePlusInvWidth, -fOnePlusInvHeight},
+                               {fOnePlusInvWidth, -fOnePlusInvHeight}});
 
     auto& colors = m_echoMesh.Colors();
     for (int i = 0; i < 4; i++)
