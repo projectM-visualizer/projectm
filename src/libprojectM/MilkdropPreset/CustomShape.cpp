@@ -103,8 +103,9 @@ void CustomShape::Draw()
 
     // Aspect used for the UVs of textured instances; depends only on the shape's image.
     // Computed on first use, as looking up the image may load it from disk.
-    float imageAspectYValue{0.0f};
-    const float* imageAspectY{nullptr};
+    bool imageAspectInitialized{false};
+    float imageAspectX{1.0f};
+    float imageAspectY{1.0f};
 
     // Need to use +/- 1.0 here instead of 2.0 used in Milkdrop to achieve the same rendering result.
     const auto incrementX = 1.0f / static_cast<float>(m_presetState.renderContext.viewportSizeX);
@@ -263,9 +264,8 @@ void CustomShape::Draw()
             const float cornerProgress = static_cast<float>(i) / static_cast<float>(sides);
             const float angle = cornerProgress * pi * 2.0f + static_cast<float>(*m_perFrameContext.ang) + pi * 0.25f;
 
-            // Todo: There's still some issue with aspect ratio here, as everything gets squashed horizontally if Y > x.
             edgePoints[i] = Renderer::Point(center.X() + static_cast<float>(*m_perFrameContext.rad) * cosf(angle) * m_presetState.renderContext.aspectY,
-                                            center.Y() + static_cast<float>(*m_perFrameContext.rad) * sinf(angle));
+                                            center.Y() + static_cast<float>(*m_perFrameContext.rad) * sinf(angle) * m_presetState.renderContext.aspectX);
 
             batchVertices.push_back(edgePoints[i]);
             batchColors.push_back(edgeColor);
@@ -273,14 +273,16 @@ void CustomShape::Draw()
 
         if (textured)
         {
-            if (imageAspectY == nullptr)
+            if (!imageAspectInitialized)
             {
-                imageAspectYValue = m_presetState.renderContext.aspectY;
+                imageAspectX = m_presetState.renderContext.aspectX;
+                imageAspectY = m_presetState.renderContext.aspectY;
                 if (!m_image.empty() && !m_presetState.renderContext.textureManager->GetTexture(m_image).Empty())
                 {
-                    imageAspectYValue = 1.0f;
+                    imageAspectX = 1.0f;
+                    imageAspectY = 1.0f;
                 }
-                imageAspectY = &imageAspectYValue;
+                imageAspectInitialized = true;
             }
 
             batchUVs.push_back(Renderer::TextureUV(0.5f, 0.5f));
@@ -290,8 +292,8 @@ void CustomShape::Draw()
                 const float cornerProgress = static_cast<float>(i) / static_cast<float>(sides);
                 const float angle = cornerProgress * pi * 2.0f + static_cast<float>(*m_perFrameContext.tex_ang) + pi * 0.25f;
 
-                batchUVs.push_back(Renderer::TextureUV(0.5f + 0.5f * cosf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom) * *imageAspectY,
-                                                       1.0f - (0.5f - 0.5f * sinf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom)))); // Vertical flip required!
+                batchUVs.push_back(Renderer::TextureUV(0.5f + 0.5f * cosf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom) * imageAspectY,
+                                                       1.0f - (0.5f - 0.5f * sinf(angle) / static_cast<float>(*m_perFrameContext.tex_zoom) * imageAspectX))); // Vertical flip required!
             }
         }
 
