@@ -210,6 +210,8 @@ void PerPixelMesh::CalculateMesh(const PresetState& presetState, const PerFrameC
     float dy = static_cast<float>(*perFrameContext.dy);
     float sx = static_cast<float>(*perFrameContext.sx);
     float sy = static_cast<float>(*perFrameContext.sy);
+    const float userZoom = presetState.renderContext.userZoom;
+    const float userRotation = presetState.renderContext.userRotation;
 
     int vertex = 0;
 
@@ -266,6 +268,15 @@ void PerPixelMesh::CalculateMesh(const PresetState& presetState, const PerFrameC
                 curCenter = { cx, cy};
                 curDistance = {dx, dy};
                 curStretch = {sx, sy};
+            }
+
+            if (userZoom != 0.0f)
+            {
+                curZoomRotWarp.zoom = std::max(0.01f, curZoomRotWarp.zoom + userZoom);
+            }
+            if (userRotation != 0.0f)
+            {
+                curZoomRotWarp.rot += userRotation;
             }
 
             vertex++;

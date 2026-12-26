@@ -218,6 +218,13 @@ public:
      */
     void ClearTouchPoints();
 
+    /**
+     * @brief Sets interactive user zoom and rotation offsets applied to the per-pixel warp mesh.
+     * @param zoom Additive zoom offset applied per frame.
+     * @param rotation Additive rotation offset in radians applied per frame.
+     */
+    void SetTouchEffects(float zoom, float rotation);
+
     /// Turn on or off a lock that prevents projectM from switching to another preset
     void SetPresetLocked(bool locked);
 
@@ -348,6 +355,8 @@ private:
     float m_previousFrameVolume{};   //!< Volume in previous frame, used for hard cuts.
     float m_texelOffsetX{0.0};       //!< Horizontal warp shader texel offset
     float m_texelOffsetY{0.0};       //!< Vertical warp shader texel offset
+    float m_userZoom{0.0f};          //!< Additive user zoom offset from touch gestures
+    float m_userRotation{0.0f};      //!< Additive user rotation offset (radians) from touch gestures
 
     std::vector<std::string> m_textureSearchPaths;     ///!< List of paths to search for texture files
     Renderer::TextureLoadCallback m_textureLoadCallback; //!< Optional callback for loading textures from non-filesystem sources.

@@ -638,6 +638,12 @@ void ProjectM::ClearTouchPoints()
     }
 }
 
+void ProjectM::SetTouchEffects(float zoom, float rotation)
+{
+    m_userZoom = zoom;
+    m_userRotation = rotation;
+}
+
 auto ProjectM::GetRenderContext() -> Renderer::RenderContext
 {
     Renderer::RenderContext ctx{};
@@ -657,6 +663,9 @@ auto ProjectM::GetRenderContext() -> Renderer::RenderContext
 
     ctx.texelOffsetX = m_texelOffsetX;
     ctx.texelOffsetY = m_texelOffsetY;
+
+    ctx.userZoom = m_userZoom;
+    ctx.userRotation = m_userRotation;
 
     ctx.targetColorBits = m_targetColorBits;
 
