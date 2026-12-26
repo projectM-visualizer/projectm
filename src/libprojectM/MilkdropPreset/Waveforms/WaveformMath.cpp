@@ -124,12 +124,37 @@ void WaveformMath::SmoothWave(const VertexList& inputVertices, VertexList& outpu
         return;
     }
 
-    outputVertices.resize(static_cast<size_t>(m_samples) * 2 - 1);
+    const auto sampleCount = static_cast<size_t>(m_samples);
+    if (sampleCount < 2)
+    {
+        outputVertices = inputVertices;
+        return;
+    }
 
-    for (size_t inputIndex = 0; inputIndex < static_cast<size_t>(m_samples) - 1; inputIndex++)
+    if (IsLoop())
+    {
+        outputVertices.resize(sampleCount * 2);
+
+        for (size_t inputIndex = 0; inputIndex < sampleCount; inputIndex++)
+        {
+            size_t const indexBelow = (inputIndex + sampleCount - 1) % sampleCount;
+            size_t const indexAbove = (inputIndex + 1) % sampleCount;
+            size_t const indexAbove2 = (inputIndex + 2) % sampleCount;
+            outputVertices[outputIndex] = inputVertices[inputIndex];
+            outputVertices[outputIndex + 1] = {
+                (c1 * inputVertices[indexBelow].X() + c2 * inputVertices[inputIndex].X() + c3 * inputVertices[indexAbove].X() + c4 * inputVertices[indexAbove2].X()) * inverseSum,
+                (c1 * inputVertices[indexBelow].Y() + c2 * inputVertices[inputIndex].Y() + c3 * inputVertices[indexAbove].Y() + c4 * inputVertices[indexAbove2].Y()) * inverseSum};
+            outputIndex += 2;
+        }
+        return;
+    }
+
+    outputVertices.resize(sampleCount * 2 - 1);
+
+    for (size_t inputIndex = 0; inputIndex < sampleCount - 1; inputIndex++)
     {
         size_t const indexAbove = indexAbove2;
-        indexAbove2 = std::min(static_cast<size_t>(m_samples) - 1, inputIndex + 2);
+        indexAbove2 = std::min(sampleCount - 1, inputIndex + 2);
         outputVertices[outputIndex] = inputVertices[inputIndex];
         outputVertices[outputIndex + 1] = {
             (c1 * inputVertices[indexBelow].X() + c2 * inputVertices[inputIndex].X() + c3 * inputVertices[indexAbove].X() + c4 * inputVertices[indexAbove2].X()) * inverseSum,
@@ -138,7 +163,7 @@ void WaveformMath::SmoothWave(const VertexList& inputVertices, VertexList& outpu
         outputIndex += 2;
     }
 
-    outputVertices.at(outputIndex) = inputVertices.at(m_samples - 1);
+    outputVertices.at(outputIndex) = inputVertices.at(sampleCount - 1);
 }
 
 } // namespace Waveforms
