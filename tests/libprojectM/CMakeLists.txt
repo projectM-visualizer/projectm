@@ -35,6 +35,7 @@ add_executable(projectM-unittest
         HLSLUnusedFunctionTest.cpp
         LoggingTest.cpp
         EquationCompileErrorTest.cpp
+        MilkdropNoiseTest.cpp
         MilkdropShaderSamplerTest.cpp
         MilkdropShaderCommentParsingTest.cpp
         MilkdropShaderPreprocessTest.cpp
