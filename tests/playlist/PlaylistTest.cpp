@@ -856,3 +856,19 @@ TEST(projectMPlaylistPlaylist, ApplyFilter)
     // Test_A will not reappear.
     ASSERT_EQ(playlist.Size(), 2);
 }
+
+
+TEST(projectMPlaylistPlaylist, AddPathMissingDirectory)
+{
+    Playlist playlist;
+
+    uint32_t presetsAdded{1};
+    EXPECT_NO_THROW(presetsAdded = playlist.AddPath(PROJECTM_PLAYLIST_TEST_DATA_DIR "/missing", 0, false, false));
+    EXPECT_EQ(presetsAdded, 0);
+
+    presetsAdded = 1;
+    EXPECT_NO_THROW(presetsAdded = playlist.AddPath(PROJECTM_PLAYLIST_TEST_DATA_DIR "/missing", 0, true, false));
+    EXPECT_EQ(presetsAdded, 0);
+
+    EXPECT_TRUE(playlist.Empty());
+}
