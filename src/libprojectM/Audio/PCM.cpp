@@ -1,9 +1,30 @@
 #include "Audio/PCM.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <mutex>
 
 namespace libprojectM {
 namespace Audio {
+
+namespace {
+
+/**
+ * @brief Replaces NaN and infinite samples with silence and limits all others.
+ *
+ * The loudness averages would never recover from a single NaN or infinite value. Very large samples also become
+ * infinite in the spectrum analyzer. Normal samples are in a range of -1 to 1, so the limit leaves enough headroom.
+ *
+ * @param sample The normalized sample.
+ * @return A sample that is safe to use for further calculations.
+ */
+auto SafeSample(float sample) -> float
+{
+    constexpr float limit{10.0f};
+    return std::isfinite(sample) ? std::min(std::max(sample, -limit), limit) : 0.0f;
+}
+
+} // namespace
 
 template<
     int signalAmplitude,
@@ -23,10 +44,10 @@ void PCM::AddToBuffer(
     for (size_t i = 0; i < sampleCount; i++)
     {
         size_t const bufferOffset = (m_start + i) % AudioBufferSamples;
-        m_inputBufferL[bufferOffset] = 128.0f * (static_cast<float>(samples[0 + i * channels]) - float(signalOffset)) / float(signalAmplitude);
+        m_inputBufferL[bufferOffset] = 128.0f * SafeSample((static_cast<float>(samples[0 + i * channels]) - float(signalOffset)) / float(signalAmplitude));
         if (channels > 1)
         {
-            m_inputBufferR[bufferOffset] = 128.0f * (static_cast<float>(samples[1 + i * channels]) - float(signalOffset)) / float(signalAmplitude);
+            m_inputBufferR[bufferOffset] = 128.0f * SafeSample((static_cast<float>(samples[1 + i * channels]) - float(signalOffset)) / float(signalAmplitude));
         }
         else
         {
