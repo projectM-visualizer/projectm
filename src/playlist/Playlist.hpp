@@ -254,6 +254,15 @@ public:
      */
     virtual auto ApplyFilter() -> uint32_t;
 
+protected:
+    /**
+     * @brief Sets the current playlist index without recording playback history.
+     * An index past the end of the playlist selects 0. Unlike SetPresetIndex(), this
+     * does not push the previous position onto the history.
+     * @param index The playlist index to select.
+     */
+    void SetPresetIndexWithoutHistory(uint32_t index);
+
 private:
     /**
      * @brief Adds a preset to the history and trims the list if it gets too long.

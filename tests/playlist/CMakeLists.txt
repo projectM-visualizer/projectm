@@ -31,6 +31,7 @@ test_api_headers(TestPlaylistAPIHeaders
 add_executable(projectM-playlist-unittest
         $<TARGET_OBJECTS:projectM_playlist_main>
         APITest.cpp
+        FailedPresetRetryTest.cpp
         ItemTest.cpp
         PlaylistCWrapperMock.h
         PlaylistTest.cpp

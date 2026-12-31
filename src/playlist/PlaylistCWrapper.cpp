@@ -177,7 +177,21 @@ void PlaylistCWrapper::PlayPresetIndex(uint32_t index, bool hardCut)
                 index = LastPresetIndex();
                 break;
             case NavigationDirection::Next:
-                index = NextPresetIndex();
+                if (Shuffle())
+                {
+                    index = NextPresetIndex();
+                }
+                else
+                {
+                    // RemoveItem() already moved the following preset into this index.
+                    // NextPresetIndex() would step past it. If the failed preset was the
+                    // last item, wrap to the start instead of staying past the end.
+                    if (index >= static_cast<uint32_t>(playlistItems.size()))
+                    {
+                        index = 0;
+                    }
+                    SetPresetIndexWithoutHistory(index);
+                }
                 break;
             case NavigationDirection::Previous:
                 index = PreviousPresetIndex();
