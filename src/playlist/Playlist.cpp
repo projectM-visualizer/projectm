@@ -123,26 +123,26 @@ auto Playlist::AddPath(const std::string& path, uint32_t index, bool recursive, 
         }
     };
 
-    if (recursive)
+    try
     {
-        try
+        if (recursive)
         {
             for (const auto& entry : recursive_directory_iterator(path))
             {
                 addEntry(entry);
             }
         }
-        catch (std::exception&)
+        else
         {
-            // Todo: Add failure feedback
+            for (const auto& entry : directory_iterator(path))
+            {
+                addEntry(entry);
+            }
         }
     }
-    else
+    catch (std::exception&)
     {
-        for (const auto& entry : directory_iterator(path))
-        {
-            addEntry(entry);
-        }
+        // Todo: Add failure feedback
     }
 
     return presetsAdded;
