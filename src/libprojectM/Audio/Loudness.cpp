@@ -1,5 +1,6 @@
 #include "Audio/Loudness.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace libprojectM {
@@ -52,8 +53,12 @@ void Loudness::UpdateBandAverage(double secondsSinceLastFrame, uint32_t frame)
 
 auto Loudness::AdjustRateToFps(float rate, double secondsSinceLastFrame) -> float
 {
+    // The time can go backwards, e.g. if the application sets it and seeks. A negative duration would return
+    // a rate above 1. After a few seconds, it's infinite, and the averages never recover from that.
+    auto const elapsedSeconds = static_cast<float>(std::max(0.0, secondsSinceLastFrame));
+
     float const perSecondDecayRateAtFps1 = std::pow(rate, 30.0f);
-    float const perFrameDecayRateAtFps2 = std::pow(perSecondDecayRateAtFps1, static_cast<float>(secondsSinceLastFrame));
+    float const perFrameDecayRateAtFps2 = std::pow(perSecondDecayRateAtFps1, elapsedSeconds);
 
     return perFrameDecayRateAtFps2;
 }
