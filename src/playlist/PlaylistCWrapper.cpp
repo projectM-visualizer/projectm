@@ -69,7 +69,11 @@ void PlaylistCWrapper::OnPresetSwitchFailed(const char* presetFilename, const ch
 
     auto lastDirection = playlist->GetLastNavigationDirection();
 
-    if (lastDirection != NavigationDirection::Last)
+    // In-order forward playback records only the previously playing preset, and
+    // its retries don't add history. Keep that entry so the user can go back to it.
+    // RemoveItem() still removes any history entries for the failed preset itself.
+    if (lastDirection != NavigationDirection::Last &&
+        !(lastDirection == NavigationDirection::Next && !playlist->Shuffle()))
     {
         // Don't let the user go back to a broken preset.
         playlist->RemoveLastHistoryEntry();
