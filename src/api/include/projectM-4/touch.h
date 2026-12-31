@@ -97,6 +97,18 @@ PROJECTM_EXPORT void projectm_touch_destroy_all(projectm_handle instance);
 PROJECTM_EXPORT void projectm_touch_add(projectm_handle instance, int index,
                                         float x, float y, float size, float pressure);
 
+/**
+ * @brief Sets interactive user zoom and rotation offsets applied to the per-pixel warp mesh.
+ *
+ * Pass 0.0f for both values to disable the user offsets and return to the preset's native motion.
+ *
+ * @param instance The projectM instance handle.
+ * @param zoom Additive zoom offset applied to the preset's zoom factor per frame.
+ * @param rotation Additive rotation offset in radians applied per frame.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_touch_set_effects(projectm_handle instance, float zoom, float rotation);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

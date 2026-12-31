@@ -37,6 +37,9 @@ public:
     float texelOffsetX{0.0f}; //!< Horizontal texel offset in the warp shader.
     float texelOffsetY{0.0f}; //!< Vertical texel offset in the warp shader.
 
+    float userZoom{0.0f};     //!< Additive user-controlled zoom offset applied to the warp mesh.
+    float userRotation{0.0f}; //!< Additive user-controlled rotation offset (radians) applied to the warp mesh.
+
     int targetColorBits{8}; //!< Bits per color channel of the framebuffer the frame is drawn to.
 
     TextureManager* textureManager{nullptr}; //!< Holds all loaded textures for shader access.

@@ -431,6 +431,12 @@ void projectm_touch_add(projectm_handle instance, int index, float x, float y, f
     projectMInstance->AddTouchPoint(index, x, y, size, pressure);
 }
 
+void projectm_touch_set_effects(projectm_handle instance, float zoom, float rotation)
+{
+    auto projectMInstance = handle_to_instance(instance);
+    projectMInstance->SetTouchEffects(zoom, rotation);
+}
+
 bool projectm_get_preset_locked(projectm_handle instance)
 {
     auto projectMInstance = handle_to_instance(instance);
