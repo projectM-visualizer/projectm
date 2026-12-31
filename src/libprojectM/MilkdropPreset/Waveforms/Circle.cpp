@@ -27,16 +27,19 @@ void Circle::GenerateVertices(const PresetState& presetState,
 
     const int sampleOffset{(Audio::WaveformSamples - m_samples) / 2};
 
-    const float inverseSamplesMinusOne{1.0f / static_cast<float>(m_samples)};
+    constexpr float pi{3.141592653589793f};
+    constexpr float twoPi{6.283185307179586f};
+
+    const float inverseSamples{1.0f / static_cast<float>(m_samples)};
 
     for (int i = 0; i < m_samples; i++)
     {
         float radius = 0.5f + 0.4f * m_pcmDataR[i + sampleOffset] + m_mysteryWaveParam;
-        float const angle = static_cast<float>(i) * inverseSamplesMinusOne * 6.28f + presetState.renderContext.time * 0.2f;
+        float const angle = static_cast<float>(i) * inverseSamples * twoPi + presetState.renderContext.time * 0.2f;
         if (i < m_samples / 10)
         {
             float mix = static_cast<float>(i) / (static_cast<float>(m_samples) * 0.1f);
-            mix = 0.5f - 0.5f * cosf(mix * 3.1416f);
+            mix = 0.5f - 0.5f * cosf(mix * pi);
             float const radius2 = 0.5f + 0.4f * m_pcmDataR[i + m_samples + sampleOffset] + m_mysteryWaveParam;
             radius = radius2 * (1.0f - mix) + radius * (mix);
         }
