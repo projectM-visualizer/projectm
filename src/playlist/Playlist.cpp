@@ -356,6 +356,18 @@ auto Playlist::SetPresetIndex(uint32_t presetIndex) -> uint32_t
 }
 
 
+void Playlist::SetPresetIndexWithoutHistory(uint32_t index)
+{
+    if (m_items.empty() || index >= m_items.size())
+    {
+        m_currentPosition = 0;
+        return;
+    }
+
+    m_currentPosition = index;
+}
+
+
 void Playlist::RemoveLastHistoryEntry()
 {
     if (!m_presetHistory.empty())
