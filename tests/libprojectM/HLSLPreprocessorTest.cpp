@@ -91,6 +91,13 @@ TEST(HLSLPreprocessor, DamagedMacrosFail)
     }
 }
 
+TEST(HLSLPreprocessor, MacroNamedLikeAKeywordIsIgnored)
+{
+    EXPECT_NE(Preprocess("#define half float\nhalf a = 1.0;\n").find("half a = 1.0;"), std::string::npos);
+    EXPECT_NE(Preprocess("#define A 1.0\n#define half float\nhalf a = A;\n").find("(1.0)"), std::string::npos);
+    EXPECT_NE(Preprocess("#if 0\n#define half float\n#endif\nhalf a = 1.0;\n").find("half a = 1.0;"), std::string::npos);
+}
+
 TEST(HLSLPreprocessor, LastLineWithoutLineBreak)
 {
     EXPECT_NE(Preprocess("float a;\n#define A 1").find("float a;"), std::string::npos);

@@ -3584,7 +3584,8 @@ bool HLSLParser::ApplyPreprocessor(const char* fileName, const char* buffer, siz
     {
         if (m_tokenizer.GetToken() == HLSLToken_PreprocessorDefine)
         {
-            if (!ParsePreprocessorDefine())
+            // A macro which can't be defined, e.g. as its name is a keyword, is ignored. Only one left without a value is an error.
+            if (!ParsePreprocessorDefine() && m_macros.GetSize() > 0 && m_macros[m_macros.GetSize() - 1]->value == NULL)
             {
                 return false;
             }
