@@ -126,7 +126,12 @@ private:
     bool ProcessMacroArguments(HLSLMacro* macro, std::string & sourcePreprocessed);
     HLSLMacro *ProcessMacroFromIdentifier(std::string & sourcePreprocessed, bool &addOriginalSource);
 
+    /** Reports an error and returns false if expanding macros results in too much code. */
+    bool CheckMacroSize(size_t size);
+
 private:
+
+    static const size_t s_maxMacroSize = 4 * 1024 * 1024; //!< Maximum size of all expanded macros in bytes.
 
     struct Variable
     {
@@ -139,6 +144,7 @@ private:
     Array<Variable>         m_variables;
     Array<HLSLFunction*>    m_functions;
     Array<HLSLMacro*>       m_macros;
+    bool                    m_macroError = false;
     int                     m_numGlobals;
 
     HLSLTree*               m_tree;
