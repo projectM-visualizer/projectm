@@ -71,6 +71,12 @@ bool TimeKeeper::CanHardCut()
 
 double TimeKeeper::SmoothRatio()
 {
+    // Without a duration, the transition is done immediately. Dividing by zero would return NaN in the frame it starts.
+    if (m_softCutDuration <= 0.0)
+    {
+        return 1.0;
+    }
+
     return (m_currentTime - m_presetTimeB) / m_softCutDuration;
 }
 

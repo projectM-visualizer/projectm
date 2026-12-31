@@ -182,6 +182,12 @@ void ProjectM::RenderFrame(uint32_t targetFramebufferObject /*= 0*/)
             m_activePreset = std::move(m_transitioningPreset);
             m_transitioningPreset.reset();
             m_transition.reset();
+
+            // The transition keeps the duration it was started with, so it can end before the smooth ratio reaches 1.
+            if (m_timeKeeper->IsSmoothing())
+            {
+                m_timeKeeper->EndSmoothing();
+            }
         }
         else
         {
