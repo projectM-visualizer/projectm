@@ -49,6 +49,9 @@ void VideoEcho::Draw()
         {
             m_shade[i][k] /= max;
             m_shade[i][k] = 0.5f + 0.5f * m_shade[i][k];
+
+            // The preset decides how strong the tint is.
+            m_shade[i][k] = m_shade[i][k] * m_presetState.shader + (1.0f - m_presetState.shader);
         }
 
         colors[i] = {m_shade[i][0],
