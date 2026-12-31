@@ -22,17 +22,19 @@ DarkenCenter::DarkenCenter(PresetState& presetState)
 
 void DarkenCenter::Draw()
 {
-    if (m_presetState.renderContext.aspectY != m_aspectY)
+    if (m_presetState.renderContext.aspectX != m_aspectX ||
+        m_presetState.renderContext.aspectY != m_aspectY)
     {
+        m_aspectX = m_presetState.renderContext.aspectX;
         m_aspectY = m_presetState.renderContext.aspectY;
 
         // Update mesh with new aspect ratio if needed
         constexpr float halfSize = 0.05f;
         m_mesh.Vertices().Set({{0.0f, 0.0f},
                                {0.0f - halfSize * m_aspectY, 0.0f},
-                               {0.0f, 0.0f - halfSize},
+                               {0.0f, 0.0f - halfSize * m_aspectX},
                                {0.0f + halfSize * m_aspectY, 0.0f},
-                               {0.0f, 0.0f + halfSize},
+                               {0.0f, 0.0f + halfSize * m_aspectX},
                                {0.0f - halfSize * m_aspectY, 0.0f}});
         m_mesh.Update();
     }

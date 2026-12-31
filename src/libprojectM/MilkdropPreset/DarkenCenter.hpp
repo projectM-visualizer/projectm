@@ -25,6 +25,7 @@ public:
 private:
     PresetState& m_presetState; //!< The global preset state.
     Renderer::Mesh m_mesh; //!< The "diamond" mesh.
+    float m_aspectX{}; //!< Previous X aspect ratio.
     float m_aspectY{}; //!< Previous Y aspect ratio.
 };
 
