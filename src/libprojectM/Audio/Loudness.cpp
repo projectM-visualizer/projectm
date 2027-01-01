@@ -16,6 +16,15 @@ void Loudness::Update(const std::array<float, SpectrumSamples>& spectrumSamples,
     UpdateBandAverage(secondsSinceLastFrame, frame);
 }
 
+void Loudness::Restart(const std::array<float, SpectrumSamples>& spectrumSamples)
+{
+    SumBand(spectrumSamples);
+    m_average = m_current;
+    m_longAverage = m_current;
+    m_currentRelative = 1.0f;
+    m_averageRelative = 1.0f;
+}
+
 auto Loudness::CurrentRelative() const -> float
 {
     return m_currentRelative;

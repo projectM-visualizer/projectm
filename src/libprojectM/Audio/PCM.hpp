@@ -8,6 +8,7 @@
 #pragma once
 
 #include "Audio/AudioConstants.hpp"
+#include "Audio/ExternalBeat.hpp"
 #include "Audio/FrameAudioData.hpp"
 #include "Audio/Loudness.hpp"
 #include "Audio/MilkdropFFT.hpp"
@@ -59,7 +60,8 @@ public:
      * and alignments using the previous frame(s) as reference. This function will perform:
      * - Passing the waveform data into the spectrum analyzer
      * - Aligning waveforms to a best-fit match to the previous frame to produce a calmer waveform shape.
-     * - Calculating the bass/mid/treb values and their attenuated (time-smoothed) versions.
+     * - Calculating the bass/mid/treb values and their attenuated (time-smoothed) versions,
+     *   either from the spectrum or, if enabled, from the external beat information.
      *
      * @param secondsSinceLastFrame Time passed since rendering the last frame. Basically 1.0/FPS.
      * @param frame Frames rendered since projectM was started.
@@ -71,6 +73,14 @@ public:
      * @return A FrameAudioData class with waveform, spectrum and other derived values.
      */
     auto GetFrameAudioData() const -> FrameAudioData;
+
+    /**
+     * @brief Returns the external beat input, which calculates beat values from beats passed in by the application.
+     *
+     * If enabled, its values are used instead of the ones calculated from the audio data.
+     * @return A reference to the external beat input.
+     */
+    auto ExternalBeat() -> Audio::ExternalBeat&;
 
 private:
     template<
@@ -110,10 +120,14 @@ private:
     WaveformAligner m_alignL; //!< Left-channel waveform alignment.
     WaveformAligner m_alignR; //!< Left-channel waveform alignment.
 
+    Audio::ExternalBeat m_externalBeat; //!< Calculates beat values from beats passed in by the application.
+
     // Frame beat detection values
     Loudness m_bass{Loudness::Band::Bass};       //!< Beat detection/volume for the "bass" band.
     Loudness m_middles{Loudness::Band::Middles}; //!< Beat detection/volume for the "middles" band.
     Loudness m_treble{Loudness::Band::Treble};   //!< Beat detection/volume for the "treble" band.
+    bool m_beatDetectionPaused{false};           //!< True if beat detection wasn't updated because external beats were used.
+    uint32_t m_beatDetectionStartFrame{0};       //!< The frame in which beat detection was last (re-)started.
 };
 
 } // namespace Audio

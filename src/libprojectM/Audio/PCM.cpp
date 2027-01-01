@@ -83,6 +83,18 @@ void PCM::UpdateFrameAudioData(double secondsSinceLastFrame, uint32_t frame)
     UpdateSpectrum(m_waveformL, m_spectrumL);
     UpdateSpectrum(m_waveformR, m_spectrumR);
 
+    // 3. Align waveforms
+    m_alignL.Align(m_waveformL);
+    m_alignR.Align(m_waveformR);
+
+    // 4. Update beat detection values, either from the application's beat information or from the spectrum
+    m_externalBeat.Update(secondsSinceLastFrame);
+    if (m_externalBeat.Active())
+    {
+        m_beatDetectionPaused = true;
+        return;
+    }
+
     // Beat detection should reflect both channels; average L+R into a mono spectrum.
     SpectrumBuffer monoSpectrum{};
     for (size_t sample = 0; sample < SpectrumSamples; sample++)
@@ -90,15 +102,22 @@ void PCM::UpdateFrameAudioData(double secondsSinceLastFrame, uint32_t frame)
         monoSpectrum[sample] = 0.5f * (m_spectrumL[sample] + m_spectrumR[sample]);
     }
 
-    // 3. Align waveforms
-    m_alignL.Align(m_waveformL);
-    m_alignR.Align(m_waveformR);
+    if (m_beatDetectionPaused)
+    {
+        // The averages are outdated, or were never calculated at all. Continuing with them could return values
+        // far off 1.0 for several seconds, so start over and let the long-term average adapt quickly again.
+        m_bass.Restart(monoSpectrum);
+        m_middles.Restart(monoSpectrum);
+        m_treble.Restart(monoSpectrum);
+        m_beatDetectionPaused = false;
+        m_beatDetectionStartFrame = frame;
+        return;
+    }
 
-    // 4. Update beat detection values
-    m_bass.Update(monoSpectrum, secondsSinceLastFrame, frame);
-    m_middles.Update(monoSpectrum, secondsSinceLastFrame, frame);
-    m_treble.Update(monoSpectrum, secondsSinceLastFrame, frame);
-
+    uint32_t const beatDetectionFrame = frame - m_beatDetectionStartFrame;
+    m_bass.Update(monoSpectrum, secondsSinceLastFrame, beatDetectionFrame);
+    m_middles.Update(monoSpectrum, secondsSinceLastFrame, beatDetectionFrame);
+    m_treble.Update(monoSpectrum, secondsSinceLastFrame, beatDetectionFrame);
 }
 
 auto PCM::GetFrameAudioData() const -> FrameAudioData
@@ -110,18 +129,30 @@ auto PCM::GetFrameAudioData() const -> FrameAudioData
     std::copy(m_spectrumL.begin(), m_spectrumL.begin() + SpectrumSamples, data.spectrumLeft.begin());
     std::copy(m_spectrumR.begin(), m_spectrumR.begin() + SpectrumSamples, data.spectrumRight.begin());
 
-    data.bass = m_bass.CurrentRelative();
-    data.mid = m_middles.CurrentRelative();
-    data.treb = m_treble.CurrentRelative();
+    if (m_externalBeat.Active())
+    {
+        m_externalBeat.Apply(data);
+    }
+    else
+    {
+        data.bass = m_bass.CurrentRelative();
+        data.mid = m_middles.CurrentRelative();
+        data.treb = m_treble.CurrentRelative();
 
-    data.bassAtt = m_bass.AverageRelative();
-    data.midAtt = m_middles.AverageRelative();
-    data.trebAtt = m_treble.AverageRelative();
+        data.bassAtt = m_bass.AverageRelative();
+        data.midAtt = m_middles.AverageRelative();
+        data.trebAtt = m_treble.AverageRelative();
+    }
 
     data.vol = (data.bass + data.mid + data.treb) * 0.333f;
     data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;
 
     return data;
+}
+
+auto PCM::ExternalBeat() -> Audio::ExternalBeat&
+{
+    return m_externalBeat;
 }
 
 void PCM::UpdateSpectrum(const WaveformBuffer& waveformData, SpectrumBuffer& spectrumData)
