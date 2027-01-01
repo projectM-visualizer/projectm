@@ -2,7 +2,7 @@ include(VendoredSymbols)
 
 if(ENABLE_SYSTEM_STB_IMAGE)
     # Build the implementation from an external stb_image.h, e.g. from vcpkg's stb port. It doesn't
-    # have the DDS, PVR, PKM and QOI readers of the vendored (SOIL2) copy.
+    # have the DDS and QOI readers of the vendored (SOIL2) copy.
     find_path(STB_IMAGE_INCLUDE_DIR stb_image.h PATH_SUFFIXES stb REQUIRED)
     message(STATUS "Using external stb_image.h from ${STB_IMAGE_INCLUDE_DIR}")
 
