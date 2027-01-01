@@ -36,6 +36,8 @@ add_executable(projectM-playlist-unittest
         PlaylistTest.cpp
         ProjectMAPIMocks.cpp
         FilterTest.cpp
+        ProjectMAPIMocks.h
+        WideCharAPITest.cpp
         )
 
 if(BUILD_SHARED_LIBS)
@@ -58,6 +60,7 @@ target_link_libraries(projectM-playlist-unittest
         projectM_playlist_main
         libprojectM::API
         GTest::gmock_main
+        ${PROJECTM_FILESYSTEM_LIBRARY}
         )
 
 add_test(NAME projectM-playlist-unittest COMMAND projectM-playlist-unittest)
