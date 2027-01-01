@@ -49,6 +49,14 @@ public:
     void Update(const std::array<float, SpectrumSamples>& spectrumSamples, double secondsSinceLastFrame, uint32_t frame);
 
     /**
+     * @brief Restarts beat detection, using the current frame's loudness as the new average.
+     * To be called instead of Update() for the first frame after updates were paused, as the averages no longer
+     * match the audio then. Sets the relative values to 1.0.
+     * @param spectrumSamples The current frame's spectrum analyzer samples to use as the new average.
+     */
+    void Restart(const std::array<float, SpectrumSamples>& spectrumSamples);
+
+    /**
      * @brief Returns the current frame's unattenuated loudness relative to the previous frame.
      * This value will revolve around 1.0, with <0.7 being very silent and >1.3 very loud audio.
      * @return The current frame's unattenuated loudness relative to the previous frame.

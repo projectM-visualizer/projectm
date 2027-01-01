@@ -168,6 +168,7 @@ if(BUILD_SHARED_LIBS)
         if(ENABLE_CXX_INTERFACE)
             set(_cxx_headers
                     "${CMAKE_CURRENT_SOURCE_DIR}/Audio/AudioConstants.hpp"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/Audio/ExternalBeat.hpp"
                     "${CMAKE_CURRENT_SOURCE_DIR}/Audio/FrameAudioData.hpp"
                     "${CMAKE_CURRENT_SOURCE_DIR}/Audio/Loudness.hpp"
                     "${CMAKE_CURRENT_SOURCE_DIR}/Audio/MilkdropFFT.hpp"
@@ -234,6 +235,7 @@ if(ENABLE_INSTALL)
         if(ENABLE_CXX_INTERFACE)
             install(FILES
                     Audio/AudioConstants.hpp
+                    Audio/ExternalBeat.hpp
                     Audio/FrameAudioData.hpp
                     Audio/Loudness.hpp
                     Audio/MilkdropFFT.hpp

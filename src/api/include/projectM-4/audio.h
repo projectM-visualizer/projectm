@@ -115,7 +115,8 @@ PROJECTM_EXPORT void projectm_pcm_add_uint8(projectm_handle instance, const uint
  * The audio data is still used for the waveforms and the spectrum, so the application should keep
  * passing in audio data.
  *
- * Enabling resets the beat values to 1.0. Can be called from any thread.
+ * Takes effect at the next rendered frame. Switching between the two starts with new averages, so no
+ * previous beat values are carried over. Can be called from any thread.
  *
  * @param instance The projectM instance handle.
  * @param enabled True to use the beat information from the application, false to use the audio data.
@@ -138,7 +139,8 @@ PROJECTM_EXPORT bool projectm_get_external_beat_enabled(projectm_handle instance
  * per beat, before rendering the frame the beat should appear in. Several beats before the same frame
  * are combined, using the highest strength in each band.
  *
- * Only has an effect if enabled with projectm_set_external_beat_enabled(). Can be called from any thread.
+ * Beats are ignored unless enabled with projectm_set_external_beat_enabled() first. Can be called from any
+ * thread.
  *
  * @param instance The projectM instance handle.
  * @param bass The beat strength in the bass band, from 0.0 (no beat) to 1.0 (full beat).

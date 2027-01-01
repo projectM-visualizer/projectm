@@ -500,26 +500,26 @@ auto projectm_pcm_add_uint8(projectm_handle instance, const uint8_t* samples, un
 void projectm_set_external_beat_enabled(projectm_handle instance, bool enabled)
 {
     auto* projectMInstance = handle_to_instance(instance);
-    projectMInstance->ExternalBeat().SetEnabled(enabled);
+    projectMInstance->PCM().ExternalBeat().SetEnabled(enabled);
 }
 
 bool projectm_get_external_beat_enabled(projectm_handle instance)
 {
     auto* projectMInstance = handle_to_instance(instance);
-    return projectMInstance->ExternalBeat().Enabled();
+    return projectMInstance->PCM().ExternalBeat().Enabled();
 }
 
 void projectm_trigger_external_beat(projectm_handle instance, float bass, float mid, float treb)
 {
     auto* projectMInstance = handle_to_instance(instance);
-    projectMInstance->ExternalBeat().TriggerBeat({bass, mid, treb});
+    projectMInstance->PCM().ExternalBeat().TriggerBeat({bass, mid, treb});
 }
 
 void projectm_set_external_beat_tempo(projectm_handle instance, double bpm, double beat_phase,
                                       float bass, float mid, float treb)
 {
     auto* projectMInstance = handle_to_instance(instance);
-    projectMInstance->ExternalBeat().SetTempo(bpm, beat_phase, {bass, mid, treb});
+    projectMInstance->PCM().ExternalBeat().SetTempo(bpm, beat_phase, {bass, mid, treb});
 }
 
 auto projectm_write_debug_image_on_next_frame(projectm_handle, const char*) -> void

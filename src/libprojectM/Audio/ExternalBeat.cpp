@@ -36,18 +36,17 @@ auto Clamp01(float value) -> float
 
 void ExternalBeat::SetEnabled(bool enabled)
 {
-    std::lock_guard<std::mutex> lock(m_mutex);
-
     if (enabled && !m_enabled)
     {
-        ResetBands();
+        // Drop a beat left over from before disabling. This can't be done in Update(), as beats triggered
+        // between enabling and the next frame must not be lost.
+        m_beatTriggered = false;
     }
     m_enabled = enabled;
 }
 
 auto ExternalBeat::Enabled() const -> bool
 {
-    std::lock_guard<std::mutex> lock(m_mutex);
     return m_enabled;
 }
 
@@ -72,6 +71,11 @@ void ExternalBeat::SetTempo(double beatsPerMinute, double beatPhase, Strengths s
 
 void ExternalBeat::TriggerBeat(Strengths strengths)
 {
+    if (!m_enabled)
+    {
+        return;
+    }
+
     std::lock_guard<std::mutex> lock(m_mutex);
 
     auto newStrengths = ToArray(strengths);
@@ -92,22 +96,27 @@ void ExternalBeat::TriggerBeat(Strengths strengths)
 
 void ExternalBeat::Update(double secondsSinceLastFrame)
 {
-    std::lock_guard<std::mutex> lock(m_mutex);
-
     if (!m_enabled)
     {
-        m_beatTriggered = false;
+        m_active = false;
         return;
     }
+
+    if (!m_active)
+    {
+        ResetBands();
+        m_active = true;
+    }
+
+    std::lock_guard<std::mutex> lock(m_mutex);
 
     const double frameTime = std::isfinite(secondsSinceLastFrame) ? std::max(secondsSinceLastFrame, 0.0) : 0.0;
 
     // Collect the beats happening in this frame.
     std::array<float, BandCount> beatStrengths{};
-    if (m_beatTriggered)
+    if (m_beatTriggered.exchange(false))
     {
         beatStrengths = m_triggeredStrengths;
-        m_beatTriggered = false;
     }
 
     if (m_beatsPerMinute > 0.0)
@@ -152,15 +161,13 @@ void ExternalBeat::Update(double secondsSinceLastFrame)
     }
 }
 
+auto ExternalBeat::Active() const -> bool
+{
+    return m_active;
+}
+
 void ExternalBeat::Apply(FrameAudioData& data) const
 {
-    std::lock_guard<std::mutex> lock(m_mutex);
-
-    if (!m_enabled)
-    {
-        return;
-    }
-
     data.bass = m_current[0];
     data.mid = m_current[1];
     data.treb = m_current[2];
@@ -168,9 +175,6 @@ void ExternalBeat::Apply(FrameAudioData& data) const
     data.bassAtt = m_average[0];
     data.midAtt = m_average[1];
     data.trebAtt = m_average[2];
-
-    data.vol = (data.bass + data.mid + data.treb) * 0.333f;
-    data.volAtt = (data.bassAtt + data.midAtt + data.trebAtt) * 0.333f;
 }
 
 auto ExternalBeat::ToArray(const Strengths& strengths) -> std::array<float, BandCount>
@@ -183,7 +187,6 @@ void ExternalBeat::ResetBands()
     m_pulse.fill(0.0f);
     m_current.fill(1.0f);
     m_average.fill(1.0f);
-    m_beatTriggered = false;
 }
 
 } // namespace Audio

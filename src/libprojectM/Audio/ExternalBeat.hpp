@@ -2,7 +2,11 @@
 
 #include "Audio/FrameAudioData.hpp"
 
+#include <projectM-4/projectM_cxx_export.h>
+
 #include <array>
+#include <atomic>
+#include <cstddef>
 #include <mutex>
 
 namespace libprojectM {
@@ -21,9 +25,10 @@ namespace Audio {
  * Beats can be given either one by one as they happen, or as a tempo (BPM) and the current beat
  * phase, from which the beats are calculated with the frame times. Both can be combined.
  *
- * The setters can be called from any thread.
+ * SetEnabled(), Enabled(), SetTempo() and TriggerBeat() can be called from any thread. Update(), Active()
+ * and Apply() must only be called from the rendering thread.
  */
-class ExternalBeat
+class PROJECTM_CXX_EXPORT ExternalBeat
 {
 public:
     /**
@@ -42,12 +47,14 @@ public:
     /**
      * @brief Enables or disables the synthetic beat values.
      *
-     * Enabling resets all bands to the neutral value of 1.0. The tempo stays as it was set.
+     * Takes effect in the next call to Update(), which then also resets all bands to the neutral value
+     * of 1.0. The tempo stays as it was set. Does not lock.
      * @param enabled True to replace the beat values calculated from the audio data.
      */
     void SetEnabled(bool enabled);
 
     /**
+     * @brief Returns the last value set with SetEnabled(). Does not lock.
      * @return True if the synthetic beat values are enabled.
      */
     auto Enabled() const -> bool;
@@ -62,19 +69,30 @@ public:
     void SetTempo(double beatsPerMinute, double beatPhase, Strengths strengths);
 
     /**
-     * @brief Adds a beat at the next frame.
+     * @brief Adds a beat at the next frame. Ignored if the synthetic beat values are disabled.
      * @param strengths The strength of the beat in each band.
      */
     void TriggerBeat(Strengths strengths);
 
     /**
      * @brief Advances the beat values to the next frame.
+     *
+     * Must only be called once per frame. Only locks if the synthetic beat values are enabled.
      * @param secondsSinceLastFrame The time since the previous frame.
      */
     void Update(double secondsSinceLastFrame);
 
     /**
-     * @brief Replaces the bass, mid, treb and vol values and their attenuated versions with the synthetic values.
+     * @brief Returns whether the synthetic values are used in the current frame.
+     *
+     * Only changes in Update(), so the result stays the same within a frame, even if another thread
+     * calls SetEnabled() in the meantime.
+     * @return True if the synthetic beat values were enabled in the last call to Update().
+     */
+    auto Active() const -> bool;
+
+    /**
+     * @brief Sets the bass, mid and treb values and their attenuated versions to the synthetic values.
      * @param data The audio data of the current frame.
      */
     void Apply(FrameAudioData& data) const;
@@ -86,18 +104,20 @@ private:
 
     void ResetBands();
 
-    mutable std::mutex m_mutex; //!< Protects all members against concurrent access from the application.
+    std::atomic_bool m_enabled{false};       //!< True if the synthetic values are used.
+    std::atomic_bool m_beatTriggered{false}; //!< True if a beat was triggered for the next frame.
 
-    bool m_enabled{false}; //!< True if the synthetic values are used.
+    std::mutex m_mutex; //!< Protects the tempo and the beat strengths passed in by the application.
 
     double m_beatsPerMinute{0.0};                  //!< Tempo of the automatic beats, 0 if disabled.
     double m_beatPhase{0.0};                       //!< Position within the current beat.
     bool m_phaseSet{false};                        //!< True if the phase was set and not yet used in a frame.
     std::array<float, BandCount> m_tempoStrengths{}; //!< Strengths of the automatic beats.
 
-    bool m_beatTriggered{false};                       //!< True if a beat was triggered for the next frame.
     std::array<float, BandCount> m_triggeredStrengths{}; //!< Strengths of the triggered beat.
 
+    // Only used by the rendering thread, so these don't need to be protected.
+    bool m_active{false};                     //!< True if the synthetic values are used in the current frame.
     std::array<float, BandCount> m_pulse{};   //!< Current beat envelope of each band, from 0.0 to 1.0.
     std::array<float, BandCount> m_current{}; //!< Current relative loudness of each band.
     std::array<float, BandCount> m_average{}; //!< Attenuated relative loudness of each band.
