@@ -30,6 +30,7 @@ target_include_directories(UserSprites
 
 target_link_libraries(UserSprites
         PRIVATE
+        glad_symbol_prefix # Prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
         projectM::Eval
         libprojectM::API # For export header
         PUBLIC

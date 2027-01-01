@@ -505,6 +505,10 @@ developing libprojectM, trying experimental features or building the library for
      - ``ON``
      -
      - Uses a system-installed projectM-eval library if found, otherwise the bundled sources in ``vendor/``.
+   * - ``ENABLE_SYSTEM_STB_IMAGE``
+     - ``OFF``
+     - ``stb_image.h``
+     - Uses an external ``stb_image.h``, e.g. from vcpkg's ``stb`` port, instead of the bundled copy. The bundled copy can also read DDS (not on Windows) and QOI textures.
    * - ``ENABLE_BOOST_FILESYSTEM``
      - ``OFF``
      - ``Boost``

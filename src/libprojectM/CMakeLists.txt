@@ -35,6 +35,8 @@ add_library(projectM_main OBJECT
         )
 
 target_link_libraries(projectM_main
+        PRIVATE
+        glad_symbol_prefix # Prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
         PUBLIC
         Audio
         MilkdropPreset

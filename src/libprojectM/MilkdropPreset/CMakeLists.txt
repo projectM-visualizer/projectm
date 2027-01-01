@@ -137,6 +137,7 @@ target_include_directories(MilkdropPreset
 
 target_link_libraries(MilkdropPreset
         PRIVATE
+        glad_symbol_prefix # Prefixed glad symbol names, see cmake/VendoredSymbols.cmake.
         projectM::Eval
         libprojectM::API # For export header
         PUBLIC
