@@ -100,6 +100,10 @@ PROJECTM_EXPORT void projectm_destroy(projectm_handle instance);
  * be displayed. Note that if there's a transition in progress when calling this function, the
  * transition will be finished immediately, even if the new preset can't be loaded.
  *
+ * The filename is used as-is, so it has to be in the encoding the platform uses for narrow file
+ * names, e.g. the active ANSI code page on Windows. Use projectm_load_preset_fileW() for
+ * wide-character file names.
+ *
  * @param instance The projectM instance handle.
  * @param filename The preset filename or URL to load.
  * @param smooth_transition If true, the new preset is smoothly blended over.
@@ -124,6 +128,35 @@ PROJECTM_EXPORT void projectm_load_preset_file(projectm_handle instance, const c
  */
 PROJECTM_EXPORT void projectm_load_preset_data(projectm_handle instance, const char* data,
                                                bool smooth_transition);
+
+/**
+ * @brief Loads a preset from the given wide-character filename/URL.
+ *
+ * Same as projectm_load_preset_file(), but with a wide-character filename. On Windows, the file is
+ * opened with the wide-character file API, so file names with any characters can be used.
+ *
+ * Applications should use either the narrow or the wide-character functions, and not mix them.
+ *
+ * @param instance The projectM instance handle.
+ * @param filename The preset filename or URL to load.
+ * @param smooth_transition If true, the new preset is smoothly blended over.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_load_preset_fileW(projectm_handle instance, const wchar_t* filename,
+                                                bool smooth_transition);
+
+/**
+ * @brief Loads a preset from the given narrow-character filename/URL.
+ *
+ * Same as projectm_load_preset_file().
+ *
+ * @param instance The projectM instance handle.
+ * @param filename The preset filename or URL to load.
+ * @param smooth_transition If true, the new preset is smoothly blended over.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_load_preset_fileA(projectm_handle instance, const char* filename,
+                                                bool smooth_transition);
 
 /**
  * @brief Reloads all textures.

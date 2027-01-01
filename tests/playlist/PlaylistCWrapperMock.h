@@ -18,8 +18,8 @@ public:
     MOCK_METHOD(bool, Empty, (), (const));
     MOCK_METHOD(void, Clear, ());
     MOCK_METHOD(const std::vector<libprojectM::Playlist::Item>&, Items, (), (const));
-    MOCK_METHOD(bool, AddItem, (const std::string&, uint32_t, bool) );
-    MOCK_METHOD(uint32_t, AddPath, (const std::string&, uint32_t, bool, bool) );
+    MOCK_METHOD(bool, AddItem, (const libprojectM::FilePath&, uint32_t, bool) );
+    MOCK_METHOD(uint32_t, AddPath, (const libprojectM::FilePath&, uint32_t, bool, bool) );
     MOCK_METHOD(bool, RemoveItem, (uint32_t));
     MOCK_METHOD(bool, Shuffle, (), (const));
     MOCK_METHOD(void, SetShuffle, (bool) );

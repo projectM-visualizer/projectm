@@ -100,6 +100,41 @@ PROJECTM_PLAYLIST_EXPORT char** projectm_playlist_get_filter(projectm_playlist_h
  */
 PROJECTM_PLAYLIST_EXPORT size_t projectm_playlist_apply_filter(projectm_playlist_handle instance);
 
+/**
+ * @brief Sets a new filter list from wide-character strings. Same as projectm_playlist_set_filter().
+ *
+ * Wide-character filenames are checked against the wide-character filters, narrow-character ones
+ * against a copy converted to the platform's narrow file name encoding, and vice versa.
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_filterW(projectm_playlist_handle instance, const wchar_t** filter_list,
+                                                            size_t count);
+
+/**
+ * @brief Sets a new filter list. Same as projectm_playlist_set_filter().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT void projectm_playlist_set_filterA(projectm_playlist_handle instance, const char** filter_list,
+                                                            size_t count);
+
+/**
+ * @brief Returns the current filter list as wide-character strings. Same as projectm_playlist_get_filter().
+ *
+ * Free the returned array with projectm_playlist_free_string_arrayW().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT wchar_t** projectm_playlist_get_filterW(projectm_playlist_handle instance, size_t* count);
+
+/**
+ * @brief Returns the current filter list. Same as projectm_playlist_get_filter().
+ *
+ * @since 4.2.0
+ */
+PROJECTM_PLAYLIST_EXPORT char** projectm_playlist_get_filterA(projectm_playlist_handle instance, size_t* count);
+
 #ifdef __cplusplus
 } // extern "C"
 #endif

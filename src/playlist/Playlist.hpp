@@ -106,14 +106,14 @@ public:
      *
      * The playback history will be kept, and indices are updated accordingly.
      *
-     * @param filename The file path and name to add.
+     * @param filename The file path and name to add, either as a narrow or a wide-character string.
      * @param index The index to insert the preset at. If larger than the playlist size, it's added
      *              to the end of the playlist.
      * @param allowDuplicates If true, duplicate files are allowed. If false, identical filenames
      *                        (including the path) are not added if already present.
      * @return True if the preset was added, false if it already existed.
      */
-    virtual auto AddItem(const std::string& filename, uint32_t index, bool allowDuplicates) -> bool;
+    virtual auto AddItem(const FilePath& filename, uint32_t index, bool allowDuplicates) -> bool;
 
     /**
      * @brief Adds presets (recursively) from the given path.
@@ -126,7 +126,8 @@ public:
      * The order of the added files is unspecified. Use the Sort() method to sort the playlist or
      * the newly added range.
      *
-     * @param path The path to scan for preset files.
+     * @param path The path to scan for preset files. If it is a wide-character string, the preset
+     *             files are added with wide-character filenames, otherwise with narrow ones.
      * @param index The index to insert the files at. If larger than the playlist size, it's added
 *                   to the end of the playlist.
      * @param recursive True to recursively scan subdirectories. False to only scan the exact
@@ -135,7 +136,7 @@ public:
 *                             (including the path) are not added if already present.
      * @return The number of new presets added to the playlist.
      */
-    virtual auto AddPath(const std::string& path, uint32_t index, bool recursive,
+    virtual auto AddPath(const FilePath& path, uint32_t index, bool recursive,
                          bool allowDuplicates) -> uint32_t;
 
     /**
@@ -259,6 +260,13 @@ private:
      * @brief Adds a preset to the history and trims the list if it gets too long.
      */
     void AddCurrentPresetIndexToHistory();
+
+    /**
+     * @brief Sorts the given range of items, comparing the filenames as the given string type.
+     */
+    template<typename StringType>
+    static void SortItems(std::vector<Item>::iterator first, std::vector<Item>::iterator last,
+                          SortPredicate predicate, SortOrder order);
 
     std::vector<Item> m_items;         //!< All items in the current playlist.
     class Filter m_filter;             //!< Item filter.

@@ -48,6 +48,9 @@ typedef void (*projectm_preset_switch_requested_event)(bool is_hard_cut, void* u
  * The message and filename pointers are only valid inside the callback. Make a copy if these values
  * need to be retained for later use.
  *
+ * The filename is passed as it was given to projectm_load_preset_file(). If the preset was loaded with
+ * projectm_load_preset_fileW(), it is converted to the platform's narrow file name encoding.
+ *
  * @param preset_filename The filename of the failed preset.
  * @param message The error message.
  * @param user_data A user-defined data pointer that was provided when registering the callback,
@@ -56,6 +59,31 @@ typedef void (*projectm_preset_switch_requested_event)(bool is_hard_cut, void* u
  */
 typedef void (*projectm_preset_switch_failed_event)(const char* preset_filename,
                                                     const char* message, void* user_data);
+
+/**
+ * @brief Narrow-character callback function that is executed if a preset change failed.
+ *
+ * Same as projectm_preset_switch_failed_event, for applications using the "A" and "W" function names.
+ *
+ * @since 4.2.0
+ */
+typedef projectm_preset_switch_failed_event projectm_preset_switch_failed_eventA;
+
+/**
+ * @brief Wide-character callback function that is executed if a preset change failed.
+ *
+ * Same as projectm_preset_switch_failed_event, but with wide-character strings. The filename is passed
+ * as it was given to projectm_load_preset_fileW(). If the preset was loaded with projectm_load_preset_file(),
+ * it is converted from the platform's narrow file name encoding.
+ *
+ * @param preset_filename The filename of the failed preset.
+ * @param message The error message.
+ * @param user_data A user-defined data pointer that was provided when registering the callback,
+ *                  e.g. context information.
+ * @since 4.2.0
+ */
+typedef void (*projectm_preset_switch_failed_eventW)(const wchar_t* preset_filename,
+                                                     const wchar_t* message, void* user_data);
 
 
 /**
@@ -72,6 +100,38 @@ typedef void (*projectm_preset_switch_failed_event)(const char* preset_filename,
 PROJECTM_EXPORT void projectm_set_preset_switch_requested_event_callback(projectm_handle instance,
                                                                          projectm_preset_switch_requested_event callback,
                                                                          void* user_data);
+
+/**
+ * @brief Sets a wide-character callback function that will be called when a preset change failed.
+ *
+ * Only one wide-character callback can be registered per projectM instance. It is independent of the
+ * callback set with projectm_set_preset_switch_failed_event_callback(): if both are set, both are called.
+ * Applications should only use one of them. To remove the callback, use NULL.
+ *
+ * @param instance The projectM instance handle.
+ * @param callback A pointer to the callback function.
+ * @param user_data A pointer to any data that will be sent back in the callback, e.g. context
+ *                  information.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_set_preset_switch_failed_event_callbackW(projectm_handle instance,
+                                                                       projectm_preset_switch_failed_eventW callback,
+                                                                       void* user_data);
+
+/**
+ * @brief Sets a narrow-character callback function that will be called when a preset change failed.
+ *
+ * Same as projectm_set_preset_switch_failed_event_callback().
+ *
+ * @param instance The projectM instance handle.
+ * @param callback A pointer to the callback function.
+ * @param user_data A pointer to any data that will be sent back in the callback, e.g. context
+ *                  information.
+ * @since 4.2.0
+ */
+PROJECTM_EXPORT void projectm_set_preset_switch_failed_event_callbackA(projectm_handle instance,
+                                                                       projectm_preset_switch_failed_eventA callback,
+                                                                       void* user_data);
 
 /**
  * @brief Sets a callback function that will be called when a preset change failed.

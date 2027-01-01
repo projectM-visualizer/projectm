@@ -3,6 +3,8 @@
 #include "Renderer/TextureSamplerDescriptor.hpp"
 #include "Renderer/TextureTypes.hpp"
 
+#include <FilePath.hpp>
+
 #include <map>
 #include <string>
 #include <vector>
@@ -19,7 +21,7 @@ public:
      * Constructor.
      * @param textureSearchPaths List of paths to search for textures. These paths are searched in the given order.
      */
-    TextureManager(const std::vector<std::string>& textureSearchPaths);
+    TextureManager(const std::vector<FilePath>& textureSearchPaths);
 
     ~TextureManager() = default;
 
@@ -81,7 +83,8 @@ private:
      * A scanned texture file on the disk.
      */
     struct ScannedFile {
-        std::string filePath;          //!< Full path to the texture file
+        std::string filePath;          //!< Full path to the texture file, if it was found in a narrow-character search path.
+        std::wstring wideFilePath;     //!< Full path to the texture file, if it was found in a wide-character search path.
         std::string lowerCaseBaseName; //!< Texture base file name, lower case.
     };
 
@@ -91,7 +94,23 @@ private:
 
     auto LoadTexture(const ScannedFile& file) -> std::shared_ptr<Texture>;
 
-    void AddTextureFile(const std::string& fileName, const std::string& baseName);
+    /**
+     * @brief Loads a texture file found in a wide-character search path.
+     * @param file The texture file.
+     * @return The texture, or nullptr if the file couldn't be loaded.
+     */
+    auto LoadWideTexture(const ScannedFile& file) -> std::shared_ptr<Texture>;
+
+    void AddTextureFile(const FilePath& fileName, const std::string& baseName);
+
+    /**
+     * @brief Loads and decodes an image file with a wide-character path.
+     * @param filePath The path of the image file.
+     * @param width Receives the image width.
+     * @param height Receives the image height.
+     * @return The decoded RGBA image data, or nullptr if the file couldn't be loaded.
+     */
+    static auto LoadImageFile(const std::wstring& filePath, int& width, int& height) -> unsigned char*;
 
     static void ExtractTextureSettings(const std::string& qualifiedName, GLint& wrapMode, GLint& filterMode, std::string& name);
 
@@ -99,7 +118,7 @@ private:
 
     static uint32_t TextureFormatFromChannels(int channels);
 
-    std::vector<std::string> m_textureSearchPaths;  //!< Search paths to scan for textures.
+    std::vector<FilePath> m_textureSearchPaths;     //!< Search paths to scan for textures.
     std::string m_currentPresetDir;                 //!< Path of the current preset to add to the search list.
     std::vector<ScannedFile> m_scannedTextureFiles; //!< The cached list with scanned texture files.
     bool m_filesScanned{false};                     //!< true if files were scanned since last preset load.

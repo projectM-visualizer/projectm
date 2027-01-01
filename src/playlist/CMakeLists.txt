@@ -33,6 +33,8 @@ target_include_directories(projectM_playlist_main
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/api>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
+        # For libprojectM/FilePath.hpp, which is shared with the core library.
+        $<BUILD_INTERFACE:${PROJECTM_SOURCE_DIR}/src>
         )
 
 target_link_libraries(projectM_playlist_main

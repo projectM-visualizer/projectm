@@ -142,6 +142,7 @@ target_link_libraries(MilkdropPreset
         PUBLIC
         hlslparser
         glm::glm
+        ${PROJECTM_FILESYSTEM_LIBRARY} # Included by FilePath.hpp, which is used in TextureManager.hpp
         )
 
 if(BUILD_SHARED_LIBS)

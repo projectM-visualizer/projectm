@@ -83,12 +83,27 @@ public:
     virtual void PresetSwitchFailedEvent(const std::string& presetFilename, const std::string& message) const;
 
     /**
+     * @brief Callback for notifying the integrating app that the requested wide-character preset file couldn't be loaded.
+     * @param presetFilename The wide-character filename of the preset that failed to load.
+     * @param message The error message with the failure reason.
+     */
+    virtual void PresetSwitchFailedEvent(const std::wstring& presetFilename, const std::string& message) const;
+
+    /**
      * @brief Loads the given preset file and performs a smooth or immediate transition.
      * @param presetFilename The preset filename to load.
      * @param smoothTransition If set to true, old and new presets will be blended over smoothly.
      *                         If set to false, the new preset will be rendered immediately.
      */
     void LoadPresetFile(const std::string& presetFilename, bool smoothTransition);
+
+    /**
+     * @brief Loads the given wide-character preset file and performs a smooth or immediate transition.
+     * @param presetFilename The preset filename to load.
+     * @param smoothTransition If set to true, old and new presets will be blended over smoothly.
+     *                         If set to false, the new preset will be rendered immediately.
+     */
+    void LoadPresetFile(const std::wstring& presetFilename, bool smoothTransition);
 
     /**
      * @brief Loads the given preset data and performs a smooth or immediate transition.
@@ -112,6 +127,16 @@ public:
      * @param texturePaths A list of paths projectM will look for texture images, in order.
      */
     void SetTexturePaths(std::vector<std::string> texturePaths);
+
+    /**
+     * @brief Sets the wide-character texture paths used to find images for presets.
+     *
+     * Replaces the paths set with the narrow-character overload. Setting new texture paths will clear the
+     * texture manager cache and reload textures. This can cause lags in rendering.
+     *
+     * @param texturePaths A list of paths projectM will look for texture images, in order.
+     */
+    void SetTexturePaths(std::vector<std::wstring> texturePaths);
 
     void ResetTextures();
 
@@ -350,6 +375,7 @@ private:
     float m_texelOffsetY{0.0};       //!< Vertical warp shader texel offset
 
     std::vector<std::string> m_textureSearchPaths;     ///!< List of paths to search for texture files
+    std::vector<std::wstring> m_textureSearchPathsW;   ///!< List of wide-character paths to search for texture files, used instead of m_textureSearchPaths if set.
     Renderer::TextureLoadCallback m_textureLoadCallback; //!< Optional callback for loading textures from non-filesystem sources.
 
     /** Timing information */
