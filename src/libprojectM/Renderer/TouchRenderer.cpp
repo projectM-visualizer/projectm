@@ -193,7 +193,7 @@ auto TouchRenderer::BindShader(ShaderCache& shaderCache) -> std::shared_ptr<Shad
 }
 
 void TouchRenderer::DrawLineMesh(std::vector<Point>& vertices,
-                                 Mesh::PrimitiveType primitiveType,
+                                 bool closeLoop,
                                  float desiredLineWidth,
                                  const RenderContext& renderContext)
 {
@@ -212,7 +212,7 @@ void TouchRenderer::DrawLineMesh(std::vector<Point>& vertices,
     const float clampedLineWidth = std::max(lineWidthRange[0], std::min(desiredLineWidth, lineWidthRange[1]));
     glLineWidth(clampedLineWidth);
 
-    m_mesh.SetRenderPrimitiveType(primitiveType);
+    m_mesh.SetRenderPrimitiveType(Mesh::PrimitiveType::LineStrip);
 
     // If hardware caps glLineWidth below what was requested, draw 4 pixel-offset passes
     // (same technique as MilkdropPreset::Waveform thick lines).
@@ -247,8 +247,16 @@ void TouchRenderer::DrawLineMesh(std::vector<Point>& vertices,
         }
 
         m_mesh.Vertices().Set(vertices);
-        m_mesh.Indices().Resize(vertices.size());
-        m_mesh.Indices().MakeContinuous();
+        if (closeLoop)
+        {
+            // Drawn as a closed line strip: see VertexIndexArray::MakeLineLoopAsLineStrip().
+            m_mesh.Indices().MakeLineLoopAsLineStrip(vertices.size());
+        }
+        else
+        {
+            m_mesh.Indices().Resize(vertices.size());
+            m_mesh.Indices().MakeContinuous();
+        }
         m_mesh.Update();
         m_mesh.Draw();
     }
@@ -303,7 +311,7 @@ void TouchRenderer::DrawSingleTouch(const TouchPoint& event,
             vertices[i] = {wx * 2.0f - 1.0f, wy * 2.0f - 1.0f};
         }
 
-        DrawLineMesh(vertices, Mesh::PrimitiveType::LineStrip, desiredLineWidth, renderContext);
+        DrawLineMesh(vertices, false, desiredLineWidth, renderContext);
     }
     else
     {
@@ -320,7 +328,7 @@ void TouchRenderer::DrawSingleTouch(const TouchPoint& event,
             vertices[i] = {wx * 2.0f - 1.0f, wy * 2.0f - 1.0f};
         }
 
-        DrawLineMesh(vertices, Mesh::PrimitiveType::LineLoop, desiredLineWidth, renderContext);
+        DrawLineMesh(vertices, true, desiredLineWidth, renderContext);
     }
 }
 
@@ -367,7 +375,7 @@ void TouchRenderer::DrawMultiTouch(const std::vector<TouchPoint>& points,
             vertices[s] = {px * 2.0f - 1.0f, py * 2.0f - 1.0f};
         }
 
-        DrawLineMesh(vertices, Mesh::PrimitiveType::LineStrip, desiredLineWidth, renderContext);
+        DrawLineMesh(vertices, false, desiredLineWidth, renderContext);
     }
 }
 

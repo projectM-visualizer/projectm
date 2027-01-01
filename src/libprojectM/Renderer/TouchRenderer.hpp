@@ -64,7 +64,7 @@ private:
     auto BindShader(ShaderCache& shaderCache) -> std::shared_ptr<Shader>;
 
     void DrawLineMesh(std::vector<Point>& vertices,
-                      Mesh::PrimitiveType primitiveType,
+                      bool closeLoop,
                       float desiredLineWidth,
                       const RenderContext& renderContext);
 

@@ -19,7 +19,7 @@ CustomShape::CustomShape(PresetState& presetState)
     , m_perFrameContext(presetState.globalMemory, &presetState.globalRegisters)
 {
     m_outlineMesh.SetVertexCount(100);
-    m_outlineMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::LineLoop);
+    m_outlineMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::LineStrip);
 
     m_batchMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::Triangles);
     m_outlineBatchMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::Lines);
@@ -331,8 +331,7 @@ void CustomShape::Draw()
             // Draw everything collected so far, this instance's fill included, before its border.
             flushBatch();
 
-            m_outlineMesh.Indices().Resize(sides);
-            m_outlineMesh.Indices().MakeContinuous();
+            m_outlineMesh.Indices().MakeLineLoopAsLineStrip(sides);
 
             auto& points = m_outlineMesh.Vertices();
 
